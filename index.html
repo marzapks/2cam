@@ -9,33 +9,31 @@
   <title>2Cam</title>
   <style>
     :root{
-      --bg:#02030a; --panel:#060815; --panel2:#0b1024;
-      --cyan:#00f7ff; --pink:#ff2bd6; --violet:#8b5cff; --green:#42ff9e; --yellow:#ffe86a;
-      --text:#eefcff; --muted:#8ba7b2; --danger:#ff3d5a;
-      --shadow:0 0 18px rgba(0,247,255,.45), 0 0 32px rgba(255,43,214,.25);
+      --bg:#02030a; --panel:#060815; --cyan:#00f7ff; --pink:#ff2bd6; --green:#42ff9e; --yellow:#ffe86a; --danger:#ff3d5a;
+      --text:#eefcff; --muted:#90aab6; --shadow:0 0 18px rgba(0,247,255,.42),0 0 32px rgba(255,43,214,.22);
       --radius:18px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono",monospace;
     }
     *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;}
     html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#000;color:var(--text);touch-action:none;overscroll-behavior:none;}
     button,select,input{font:inherit;}
     button{cursor:pointer;}
     .hidden{display:none!important;}
-    .screen{position:fixed;inset:0;width:100vw;height:100dvh;overflow:hidden;background:radial-gradient(circle at 15% 10%, rgba(139,92,255,.25), transparent 26%),radial-gradient(circle at 85% 82%, rgba(0,247,255,.18), transparent 26%),#02030a;}
+    .screen{position:fixed;inset:0;width:100vw;height:100dvh;overflow:hidden;background:#000;}
 
-    #home{display:grid;place-items:center;padding:24px;}
-    .homeCard{width:min(720px,94vw);min-height:min(560px,86dvh);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;border:2px solid var(--cyan);border-radius:28px;background:linear-gradient(145deg,rgba(4,8,20,.85),rgba(14,6,28,.78));box-shadow:var(--shadow),inset 0 0 40px rgba(0,247,255,.08);position:relative;overflow:hidden;padding:34px;text-align:center;}
-    .homeCard:before{content:"";position:absolute;inset:-80px;background:repeating-linear-gradient(0deg,transparent 0 16px,rgba(0,247,255,.06) 17px 18px),repeating-linear-gradient(90deg,transparent 0 16px,rgba(255,43,214,.05) 17px 18px);transform:rotate(-3deg);animation:gridDrift 8s linear infinite;}
+    #home{display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 16% 12%,rgba(139,92,255,.24),transparent 28%),radial-gradient(circle at 86% 84%,rgba(0,247,255,.18),transparent 28%),#02030a;}
+    .homeCard{width:min(720px,94vw);min-height:min(560px,86dvh);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;border:2px solid var(--cyan);border-radius:28px;background:linear-gradient(145deg,rgba(4,8,20,.86),rgba(14,6,28,.78));box-shadow:var(--shadow),inset 0 0 40px rgba(0,247,255,.08);position:relative;overflow:hidden;padding:34px;text-align:center;}
+    .homeCard:before{content:"";position:absolute;inset:-80px;background:repeating-linear-gradient(0deg,transparent 0 16px,rgba(0,247,255,.06) 17px 18px),repeating-linear-gradient(90deg,transparent 0 16px,rgba(255,43,214,.05) 17px 18px);animation:gridDrift 8s linear infinite;}
     .homeCard:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 0 48%,rgba(255,255,255,.05) 50%,transparent 52%);background-size:100% 8px;mix-blend-mode:screen;opacity:.25;pointer-events:none;}
     @keyframes gridDrift{from{transform:translateY(0) rotate(-3deg);}to{transform:translateY(36px) rotate(-3deg);}}
     .homeContent{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:20px;}
     .titleGlitch{font-size:clamp(56px,16vw,148px);letter-spacing:.06em;font-weight:900;line-height:.85;text-transform:uppercase;color:#fff;text-shadow:4px 0 var(--cyan),-4px 0 var(--pink),0 0 18px rgba(0,247,255,.9),0 0 40px rgba(255,43,214,.7);filter:drop-shadow(0 0 12px rgba(255,255,255,.35));}
     .titleGlitch span{display:block;transform:skew(-6deg);}
-    .subTitle{max-width:540px;color:#bafaff;font-size:clamp(12px,2.6vw,16px);line-height:1.55;text-shadow:0 0 12px rgba(0,247,255,.55);}
+    .subTitle{max-width:560px;color:#bafaff;font-size:clamp(12px,2.6vw,16px);line-height:1.55;text-shadow:0 0 12px rgba(0,247,255,.55);}
     .launchBtn,.pixelBtn{border:2px solid var(--cyan);background:linear-gradient(180deg,rgba(0,247,255,.17),rgba(255,43,214,.12));color:#fff;border-radius:14px;padding:14px 20px;text-transform:uppercase;letter-spacing:.08em;box-shadow:0 0 16px rgba(0,247,255,.35),inset 0 0 18px rgba(255,43,214,.1);min-height:44px;}
     .launchBtn{font-size:clamp(16px,4vw,24px);padding:18px 32px;border-width:3px;}
     .launchBtn:active,.pixelBtn:active{transform:translateY(2px) scale(.98);}
-    .tinyNote{font-size:11px;color:var(--muted);max-width:560px;line-height:1.45;}
+    .tinyNote{font-size:11px;color:var(--muted);max-width:580px;line-height:1.45;}
 
     #app{display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 8px) calc(env(safe-area-inset-right) + 8px) calc(env(safe-area-inset-bottom) + 8px) calc(env(safe-area-inset-left) + 8px);gap:8px;background:radial-gradient(circle at 10% 0%,rgba(0,247,255,.12),transparent 28%),radial-gradient(circle at 92% 20%,rgba(255,43,214,.13),transparent 30%),#000;}
     .topBar,.bottomBar{flex:0 0 auto;display:flex;align-items:center;gap:8px;min-height:48px;padding:8px;border:1px solid rgba(0,247,255,.65);border-radius:16px;background:rgba(3,6,16,.78);box-shadow:0 0 16px rgba(0,247,255,.13),inset 0 0 20px rgba(0,247,255,.06);overflow:hidden;}
@@ -68,17 +66,17 @@
     .downloads::-webkit-scrollbar{display:none;}
     .downloadLink{color:#001014;background:linear-gradient(180deg,#9effff,#42ff9e);border-radius:10px;padding:8px 10px;text-decoration:none;font-size:12px;font-weight:800;white-space:nowrap;box-shadow:0 0 14px rgba(66,255,158,.35);}
 
-    .drawerShade{position:fixed;inset:0;background:rgba(0,0,0,.35);backdrop-filter:blur(2px);z-index:30;}
-    .drawer{position:fixed;top:calc(env(safe-area-inset-top) + 10px);right:calc(env(safe-area-inset-right) + 10px);bottom:calc(env(safe-area-inset-bottom) + 10px);width:min(420px,calc(100vw - 20px));z-index:35;background:rgba(4,7,18,.95);border:2px solid var(--cyan);border-radius:22px;box-shadow:var(--shadow);display:flex;flex-direction:column;overflow:hidden;}
-    .drawer.reel{border-color:var(--pink);}
-    .drawerHeader{display:flex;justify-content:space-between;align-items:center;padding:14px;border-bottom:1px solid rgba(255,255,255,.1);}
-    .drawerHeader h2{margin:0;font-size:17px;letter-spacing:.08em;text-transform:uppercase;text-shadow:0 0 12px currentColor;}
-    .drawerBody{padding:14px;overflow:auto;display:flex;flex-direction:column;gap:14px;touch-action:pan-y;}
-    .sliderRow{display:grid;grid-template-columns:110px 1fr 48px;gap:10px;align-items:center;font-size:12px;color:#dff;}
+    .drawer{position:fixed;top:70px;left:calc(100vw - min(430px,92vw) - 14px);width:min(430px,92vw);height:min(620px,calc(100dvh - 120px));min-width:280px;min-height:250px;max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);z-index:35;background:rgba(4,7,18,.88);border:2px solid var(--cyan);border-radius:22px;box-shadow:var(--shadow);display:flex;flex-direction:column;overflow:hidden;backdrop-filter:blur(8px);resize:both;}
+    .drawer.reel{border-color:var(--pink);box-shadow:0 0 18px rgba(255,43,214,.42),0 0 32px rgba(0,247,255,.18);}
+    .drawerHeader{flex:0 0 auto;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid rgba(255,255,255,.1);background:rgba(0,0,0,.32);cursor:move;touch-action:none;}
+    .drawerHeader h2{margin:0;font-size:16px;letter-spacing:.08em;text-transform:uppercase;text-shadow:0 0 12px currentColor;}
+    .drawerBody{flex:1 1 auto;min-height:0;padding:12px;overflow:auto;display:flex;flex-direction:column;gap:12px;touch-action:pan-y;}
+    .sliderRow{display:grid;grid-template-columns:minmax(82px,112px) minmax(110px,1fr) 54px;gap:10px;align-items:center;font-size:12px;color:#dff;}
     .sliderRow input[type="range"]{width:100%;accent-color:#00f7ff;touch-action:pan-x;}
     .drawer.reel input[type="range"]{accent-color:#ff2bd6;}
     .valueBox{text-align:right;color:#fff;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:5px 6px;}
-    .helpText{font-size:12px;color:#a7bbc4;line-height:1.5;border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:12px;background:rgba(255,255,255,.04);}
+    .helpText{font-size:12px;color:#a7bbc4;line-height:1.45;border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:10px;background:rgba(255,255,255,.04);}
+    .resizeGrip{position:absolute;right:0;bottom:0;width:30px;height:30px;cursor:nwse-resize;touch-action:none;background:linear-gradient(135deg,transparent 0 45%,rgba(0,247,255,.9) 48% 52%,transparent 55% 64%,rgba(255,43,214,.9) 67% 72%,transparent 75%);opacity:.9;}
     .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 18px);transform:translateX(-50%);z-index:80;max-width:min(680px,92vw);padding:12px 14px;border:1px solid rgba(0,247,255,.75);border-radius:14px;background:rgba(0,0,0,.88);box-shadow:var(--shadow);color:#eaffff;font-size:12px;line-height:1.45;text-align:center;}
 
     @media (orientation:portrait){
@@ -94,6 +92,7 @@
       .statusPill{font-size:10px;padding:6px 8px;}
       select,.miniSelect{font-size:11px;padding:6px 7px;max-width:155px;}
       .cornerReadout,.dragHint{font-size:9px;}
+      .drawer{top:calc(env(safe-area-inset-top) + 82px);left:8px;width:min(390px,calc(100vw - 16px));height:min(480px,calc(100dvh - 140px));}
     }
     @media (max-width:760px) and (orientation:landscape){
       #app{padding:5px;gap:5px;}
@@ -103,11 +102,14 @@
       .panelHeader{padding:5px 7px;}
       .panelTitle{font-size:10px;}
       .stage{gap:5px;grid-template-columns:minmax(0,1fr) minmax(150px,.45fr);}
+      .drawer{top:42px;left:8px;width:min(390px,48vw);height:calc(100dvh - 88px);}
+      .sliderRow{grid-template-columns:82px 1fr 46px;gap:7px;font-size:10px;}
+      .helpText{font-size:10px;}
     }
     @media (max-width:420px){
       .topBar{min-height:88px;}
-      .sliderRow{grid-template-columns:88px 1fr 42px;gap:8px;}
-      .drawer{width:calc(100vw - 20px);}
+      .sliderRow{grid-template-columns:82px 1fr 42px;gap:7px;}
+      .drawer{width:calc(100vw - 16px);}
     }
   </style>
 </head>
@@ -144,6 +146,10 @@
           <option value="24">24fps</option>
           <option value="30" selected>30fps</option>
           <option value="60">60fps</option>
+        </select>
+        <select id="stabilitySelect" class="miniSelect" title="Recording stability">
+          <option value="stable" selected>STABLE</option>
+          <option value="max">MAX PREVIEW</option>
         </select>
         <button id="micBtn" class="pixelBtn small">MIC OFF</button>
         <button id="fullBtn" class="pixelBtn small">FULL</button>
@@ -191,13 +197,13 @@
     </footer>
   </section>
 
-  <div id="drawerShade" class="drawerShade hidden"></div>
   <aside id="settingsDrawer" class="drawer hidden" aria-label="settings drawer">
-    <div class="drawerHeader">
+    <div id="drawerHeader" class="drawerHeader">
       <h2 id="drawerTitle">Wide FX</h2>
       <button id="closeDrawer" class="pixelBtn small">CLOSE</button>
     </div>
     <div id="drawerBody" class="drawerBody"></div>
+    <div id="resizeGrip" class="resizeGrip" aria-hidden="true"></div>
   </aside>
 
   <div id="toast" class="toast hidden"></div>
@@ -211,26 +217,15 @@
   const els = {
     home: $('#home'), app: $('#app'), launchBtn: $('#launchBtn'), homeBtn: $('#homeBtn'),
     video: $('#sourceVideo'), cameraSelect: $('#cameraSelect'), refreshBtn: $('#refreshBtn'), swapBtn: $('#swapBtn'),
-    qualitySelect: $('#qualitySelect'), fpsSelect: $('#fpsSelect'), micBtn: $('#micBtn'), fullBtn: $('#fullBtn'),
+    qualitySelect: $('#qualitySelect'), fpsSelect: $('#fpsSelect'), stabilitySelect: $('#stabilitySelect'), micBtn: $('#micBtn'), fullBtn: $('#fullBtn'),
     recordBtn: $('#recordBtn'), status: $('#status'), downloads: $('#downloads'),
     wideCanvas: $('#wideCanvas'), reelCanvas: $('#reelCanvas'), wideBay: $('#wideBay'), reelBay: $('#reelBay'),
     wideReadout: $('#wideReadout'), reelReadout: $('#reelReadout'),
-    drawer: $('#settingsDrawer'), drawerShade: $('#drawerShade'), drawerTitle: $('#drawerTitle'), drawerBody: $('#drawerBody'), closeDrawer: $('#closeDrawer'),
+    drawer: $('#settingsDrawer'), drawerHeader: $('#drawerHeader'), drawerTitle: $('#drawerTitle'), drawerBody: $('#drawerBody'), closeDrawer: $('#closeDrawer'), resizeGrip: $('#resizeGrip'),
     toast: $('#toast')
   };
 
-  const recordCanvas = {
-    wide: document.createElement('canvas'),
-    reel: document.createElement('canvas')
-  };
-  const previewCtx = {
-    wide: els.wideCanvas.getContext('2d', { alpha:false }),
-    reel: els.reelCanvas.getContext('2d', { alpha:false })
-  };
-  const recordCtx = {
-    wide: recordCanvas.wide.getContext('2d', { alpha:false }),
-    reel: recordCanvas.reel.getContext('2d', { alpha:false })
-  };
+  const recordCanvas = { wide: document.createElement('canvas'), reel: document.createElement('canvas') };
 
   const qualityMap = {
     '720':  { wide:[1280,720],  reel:[720,1280],  constraints:{width:{ideal:1280}, height:{ideal:720}} },
@@ -239,18 +234,170 @@
   };
 
   const defaultFX = () => ({
-    brightness:100, contrast:100, saturation:100, exposure:0, whiteBalance:0, vibrance:0, tint:0, hue:0, vignette:0, pixelGlow:0, sharpness:12
+    brightness:100, contrast:100, saturation:100, exposure:0, whiteBalance:0, vibrance:0, tint:0, hue:0, vignette:0, neonEdge:0, crisp:10
   });
 
   const state = {
     stream:null, audioStream:null, currentDeviceId:null, cameras:[], launched:false, mic:false,
-    raf:0, lastRender:0, lastLayout:0, activeDrawerView:'wide', recording:false, startedAt:0,
-    recorders:{wide:null,reel:null}, chunks:{wide:[],reel:[]}, mimeType:'', captureTracks:{wide:null,reel:null},
+    raf:0, lastPreview:0, lastLayout:0, activeDrawerView:'wide', recording:false, startedAt:0,
+    recorders:{wide:null,reel:null}, chunks:{wide:[],reel:[]}, mimeType:'', captureTracks:{wide:null,reel:null}, recordTimer:0, recordNext:0,
+    renderers:{}, lastVideoWidth:0, lastVideoHeight:0,
     views:{
       wide:{ zoom:1, panX:0, panY:0, fx:defaultFX(), touches:new Map(), lastDrag:null, lastPinch:0 },
       reel:{ zoom:1, panX:0, panY:0, fx:defaultFX(), touches:new Map(), lastDrag:null, lastPinch:0 }
     }
   };
+
+  class GLRenderer {
+    constructor(canvas){
+      this.canvas = canvas;
+      this.gl = canvas.getContext('webgl', {alpha:false, antialias:false, preserveDrawingBuffer:false, powerPreference:'high-performance'}) || canvas.getContext('experimental-webgl', {alpha:false, antialias:false, preserveDrawingBuffer:false});
+      if(!this.gl) throw new Error('WebGL not available');
+      this.program = this.createProgram();
+      this.locations = this.getLocations();
+      this.texture = this.createTexture();
+      this.buffer = this.gl.createBuffer();
+      this.gl.bindBuffer(this.gl.ARRAY_BUFFER, this.buffer);
+      this.gl.bufferData(this.gl.ARRAY_BUFFER, new Float32Array([
+        -1,-1, 0,0,   1,-1, 1,0,   -1, 1, 0,1,
+        -1, 1, 0,1,   1,-1, 1,0,    1, 1, 1,1
+      ]), this.gl.STATIC_DRAW);
+      this.gl.pixelStorei(this.gl.UNPACK_FLIP_Y_WEBGL, true);
+    }
+    shader(type, src){
+      const gl=this.gl, sh=gl.createShader(type); gl.shaderSource(sh, src); gl.compileShader(sh);
+      if(!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh) || 'Shader compile failed');
+      return sh;
+    }
+    createProgram(){
+      const gl=this.gl;
+      const vs = this.shader(gl.VERTEX_SHADER, `
+        attribute vec2 a_pos; attribute vec2 a_uv; varying vec2 v_uv;
+        void main(){ v_uv=a_uv; gl_Position=vec4(a_pos,0.0,1.0); }
+      `);
+      const fs = this.shader(gl.FRAGMENT_SHADER, `
+        precision mediump float;
+        uniform sampler2D u_tex;
+        uniform vec4 u_crop;
+        uniform vec2 u_srcSize;
+        uniform vec2 u_dstSize;
+        uniform float u_brightness;
+        uniform float u_contrast;
+        uniform float u_saturation;
+        uniform float u_exposure;
+        uniform float u_whiteBalance;
+        uniform float u_vibrance;
+        uniform float u_tint;
+        uniform float u_hue;
+        uniform float u_vignette;
+        uniform float u_neonEdge;
+        uniform float u_crisp;
+        uniform float u_isReel;
+        varying vec2 v_uv;
+        vec3 hueRotate(vec3 color, float angle){
+          float s=sin(angle), c=cos(angle);
+          mat3 m=mat3(
+            0.213+0.787*c-0.213*s, 0.715-0.715*c-0.715*s, 0.072-0.072*c+0.928*s,
+            0.213-0.213*c+0.143*s, 0.715+0.285*c+0.140*s, 0.072-0.072*c-0.283*s,
+            0.213-0.213*c-0.787*s, 0.715-0.715*c+0.715*s, 0.072+0.928*c+0.072*s
+          );
+          return clamp(m*color,0.0,1.0);
+        }
+        vec3 grade(vec3 rgb){
+          rgb *= max(0.0, u_brightness/100.0);
+          rgb *= pow(2.0, u_exposure/100.0);
+          rgb = (rgb - 0.5) * max(0.0, u_contrast/100.0) + 0.5;
+          float luma = dot(rgb, vec3(0.299,0.587,0.114));
+          rgb = mix(vec3(luma), rgb, max(0.0, u_saturation/100.0));
+          float maxc=max(max(rgb.r,rgb.g),rgb.b), minc=min(min(rgb.r,rgb.g),rgb.b);
+          float sat=maxc-minc;
+          float vib=(u_vibrance/100.0)*(1.0-sat)*0.65;
+          rgb=mix(vec3(luma),rgb,1.0+vib);
+          rgb.r += max(u_whiteBalance,0.0)*0.0022;
+          rgb.b += max(-u_whiteBalance,0.0)*0.0022;
+          rgb.g += max(-u_tint,0.0)*0.0018;
+          rgb.r += max(u_tint,0.0)*0.0014;
+          rgb.b += max(u_tint,0.0)*0.0014;
+          rgb = hueRotate(rgb, radians(u_hue));
+          return clamp(rgb,0.0,1.0);
+        }
+        void main(){
+          vec2 uv = u_crop.xy + v_uv * u_crop.zw;
+          vec2 texel = vec2(1.0/max(u_srcSize.x,1.0), 1.0/max(u_srcSize.y,1.0));
+          vec3 center = texture2D(u_tex, uv).rgb;
+          if(u_crisp > 0.0){
+            float a = min(u_crisp/100.0, 0.32);
+            vec3 n = texture2D(u_tex, uv + vec2(0.0, texel.y)).rgb;
+            vec3 s = texture2D(u_tex, uv - vec2(0.0, texel.y)).rgb;
+            vec3 e = texture2D(u_tex, uv + vec2(texel.x, 0.0)).rgb;
+            vec3 w = texture2D(u_tex, uv - vec2(texel.x, 0.0)).rgb;
+            center = center*(1.0 + 4.0*a) - (n+s+e+w)*a;
+          }
+          vec3 rgb = grade(center);
+          if(u_vignette > 0.0){
+            float d = distance(v_uv, vec2(0.5));
+            float vig = smoothstep(0.22,0.76,d) * (u_vignette/100.0) * 0.58;
+            rgb *= (1.0-vig);
+          }
+          if(u_neonEdge > 0.0){
+            float edge = 1.0 - smoothstep(0.0,0.028,min(min(v_uv.x,1.0-v_uv.x),min(v_uv.y,1.0-v_uv.y)));
+            vec3 neon = mix(vec3(0.0,0.96,1.0), vec3(1.0,0.17,0.84), u_isReel);
+            rgb = mix(rgb, neon, edge*(u_neonEdge/100.0)*0.72);
+          }
+          gl_FragColor = vec4(clamp(rgb,0.0,1.0),1.0);
+        }
+      `);
+      const prog=gl.createProgram(); gl.attachShader(prog,vs); gl.attachShader(prog,fs); gl.linkProgram(prog);
+      if(!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog) || 'Program link failed');
+      return prog;
+    }
+    getLocations(){
+      const gl=this.gl, p=this.program;
+      return {
+        a_pos:gl.getAttribLocation(p,'a_pos'), a_uv:gl.getAttribLocation(p,'a_uv'),
+        u_tex:gl.getUniformLocation(p,'u_tex'), u_crop:gl.getUniformLocation(p,'u_crop'), u_srcSize:gl.getUniformLocation(p,'u_srcSize'), u_dstSize:gl.getUniformLocation(p,'u_dstSize'),
+        u_brightness:gl.getUniformLocation(p,'u_brightness'), u_contrast:gl.getUniformLocation(p,'u_contrast'), u_saturation:gl.getUniformLocation(p,'u_saturation'), u_exposure:gl.getUniformLocation(p,'u_exposure'),
+        u_whiteBalance:gl.getUniformLocation(p,'u_whiteBalance'), u_vibrance:gl.getUniformLocation(p,'u_vibrance'), u_tint:gl.getUniformLocation(p,'u_tint'), u_hue:gl.getUniformLocation(p,'u_hue'),
+        u_vignette:gl.getUniformLocation(p,'u_vignette'), u_neonEdge:gl.getUniformLocation(p,'u_neonEdge'), u_crisp:gl.getUniformLocation(p,'u_crisp'), u_isReel:gl.getUniformLocation(p,'u_isReel')
+      };
+    }
+    createTexture(){
+      const gl=this.gl, t=gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D,t);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      return t;
+    }
+    draw(video, crop, fx, isReel){
+      const gl=this.gl, loc=this.locations;
+      gl.viewport(0,0,this.canvas.width,this.canvas.height);
+      gl.useProgram(this.program);
+      gl.bindBuffer(gl.ARRAY_BUFFER,this.buffer);
+      gl.enableVertexAttribArray(loc.a_pos); gl.vertexAttribPointer(loc.a_pos,2,gl.FLOAT,false,16,0);
+      gl.enableVertexAttribArray(loc.a_uv); gl.vertexAttribPointer(loc.a_uv,2,gl.FLOAT,false,16,8);
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D,this.texture);
+      try{ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,video); }
+      catch(err){ return; }
+      gl.uniform1i(loc.u_tex,0);
+      gl.uniform4f(loc.u_crop,crop.x,crop.y,crop.w,crop.h);
+      gl.uniform2f(loc.u_srcSize,video.videoWidth||1280,video.videoHeight||720);
+      gl.uniform2f(loc.u_dstSize,this.canvas.width,this.canvas.height);
+      gl.uniform1f(loc.u_brightness,fx.brightness);
+      gl.uniform1f(loc.u_contrast,fx.contrast);
+      gl.uniform1f(loc.u_saturation,fx.saturation);
+      gl.uniform1f(loc.u_exposure,fx.exposure);
+      gl.uniform1f(loc.u_whiteBalance,fx.whiteBalance);
+      gl.uniform1f(loc.u_vibrance,fx.vibrance);
+      gl.uniform1f(loc.u_tint,fx.tint);
+      gl.uniform1f(loc.u_hue,fx.hue);
+      gl.uniform1f(loc.u_vignette,fx.vignette);
+      gl.uniform1f(loc.u_neonEdge,fx.neonEdge);
+      gl.uniform1f(loc.u_crisp,fx.crisp);
+      gl.uniform1f(loc.u_isReel,isReel?1:0);
+      gl.drawArrays(gl.TRIANGLES,0,6);
+    }
+  }
 
   function showToast(message, ms=3400){
     els.toast.textContent = message;
@@ -263,6 +410,14 @@
   function stopTracks(stream){ if(stream) stream.getTracks().forEach(t => t.stop()); }
   function targetQuality(){ return qualityMap[els.qualitySelect.value] || qualityMap['1080']; }
   function fps(){ return Number(els.fpsSelect.value || 30); }
+  function stableMode(){ return els.stabilitySelect.value === 'stable'; }
+
+  function ensureRenderers(){
+    const pairs = { widePreview:els.wideCanvas, reelPreview:els.reelCanvas, wideRecord:recordCanvas.wide, reelRecord:recordCanvas.reel };
+    for(const [key,canvas] of Object.entries(pairs)){
+      if(!state.renderers[key]) state.renderers[key] = new GLRenderer(canvas);
+    }
+  }
 
   function resizeRecordCanvases(){
     const q = targetQuality();
@@ -280,25 +435,18 @@
     let h = Math.max(40, rect.height - pad);
     if(w / h > aspect){ w = h * aspect; } else { h = w / aspect; }
     w = Math.floor(w); h = Math.floor(h);
-    canvas.style.width = w + 'px';
-    canvas.style.height = h + 'px';
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.style.width = w + 'px'; canvas.style.height = h + 'px';
+    const dpr = Math.min(window.devicePixelRatio || 1, state.recording && stableMode() ? 1.15 : 1.75);
     const bw = Math.max(160, Math.floor(w * dpr));
     const bh = Math.max(160, Math.floor(h * dpr));
-    if(canvas.width !== bw || canvas.height !== bh){
-      canvas.width = bw; canvas.height = bh;
-      const c = previewCtx[name];
-      c.imageSmoothingEnabled = true;
-      c.imageSmoothingQuality = 'high';
-    }
+    if(canvas.width !== bw || canvas.height !== bh){ canvas.width = bw; canvas.height = bh; }
   }
 
   function layoutPreviews(force=false){
     const now = performance.now();
     if(!force && now - state.lastLayout < 250) return;
     state.lastLayout = now;
-    fitPreviewCanvas('wide');
-    fitPreviewCanvas('reel');
+    fitPreviewCanvas('wide'); fitPreviewCanvas('reel');
   }
 
   async function listCameras(){
@@ -308,8 +456,7 @@
       els.cameraSelect.innerHTML = '';
       state.cameras.forEach((cam,i) => {
         const opt = document.createElement('option');
-        opt.value = cam.deviceId;
-        opt.textContent = cam.label || `Camera ${i+1}`;
+        opt.value = cam.deviceId; opt.textContent = cam.label || `Camera ${i+1}`;
         els.cameraSelect.appendChild(opt);
       });
       if(state.currentDeviceId) els.cameraSelect.value = state.currentDeviceId;
@@ -323,9 +470,11 @@
     if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
       showToast('This browser does not expose camera access to web apps. Try Safari/Chrome over HTTPS.'); return;
     }
+    if(state.recording) stopRecording();
     stopTracks(state.stream); stopTracks(state.audioStream);
     state.stream = null; state.audioStream = null;
     resizeRecordCanvases(); layoutPreviews(true);
+    try{ ensureRenderers(); }catch(err){ console.error(err); showToast('WebGL could not start. This app needs WebGL for smooth real-time effects.'); }
 
     const q = targetQuality();
     const wantedFps = fps();
@@ -343,13 +492,9 @@
         const stream = await navigator.mediaDevices.getUserMedia({ video: videoConstraints, audio:false });
         state.stream = stream;
         els.video.srcObject = stream;
-        els.video.muted = true;
-        els.video.playsInline = true;
+        els.video.muted = true; els.video.playsInline = true;
         await els.video.play();
-        await new Promise(resolve => {
-          if(els.video.videoWidth) resolve();
-          else els.video.onloadedmetadata = () => resolve();
-        });
+        await waitForVideoReady();
         const track = stream.getVideoTracks()[0];
         state.currentDeviceId = track.getSettings().deviceId || deviceId || state.currentDeviceId;
         await listCameras();
@@ -357,13 +502,20 @@
         if(state.mic) await startMic();
         setStatus(`${els.qualitySelect.options[els.qualitySelect.selectedIndex].text} · ${wantedFps}fps`);
         drawPlaceholder('wide','Camera ready…'); drawPlaceholder('reel','Camera ready…');
-        startLoop();
+        startPreviewLoop();
         return;
       } catch(err){ lastErr = err; }
     }
     console.error(lastErr);
     showToast('Camera failed to start. Try a lower quality, allow permission, or use HTTPS/GitHub Pages.');
     setStatus('CAM ERROR');
+  }
+
+  function waitForVideoReady(){
+    return new Promise(resolve => {
+      if(els.video.videoWidth && els.video.readyState >= 2) resolve();
+      else els.video.onloadedmetadata = () => resolve();
+    });
   }
 
   async function startMic(){
@@ -377,14 +529,7 @@
     }
   }
 
-  function canvasFilter(fx){
-    const brightness = clamp(fx.brightness + fx.exposure * .45, 20, 260);
-    const saturation = clamp(fx.saturation + fx.vibrance * .55, 0, 260);
-    const hue = clamp(fx.hue + fx.tint * .18, -180, 180);
-    return `brightness(${brightness}%) contrast(${fx.contrast}%) saturate(${saturation}%) hue-rotate(${hue}deg)`;
-  }
-
-  function sourceCrop(name, cw, ch){
+  function normalizedCrop(name, cw, ch){
     const v = els.video;
     const vw = v.videoWidth || 16, vh = v.videoHeight || 9;
     const view = state.views[name];
@@ -398,77 +543,34 @@
     const maxY = Math.max(0, (vh - cropH) / 2);
     const cx = vw/2 + clamp(view.panX,-1,1)*maxX;
     const cy = vh/2 + clamp(view.panY,-1,1)*maxY;
-    return {
-      sx: clamp(cx - cropW/2, 0, vw - cropW),
-      sy: clamp(cy - cropH/2, 0, vh - cropH),
-      sw: cropW, sh: cropH
-    };
+    const sx = clamp(cx - cropW/2, 0, vw - cropW);
+    const sy = clamp(cy - cropH/2, 0, vh - cropH);
+    return { x:sx/vw, y:sy/vh, w:cropW/vw, h:cropH/vh };
   }
 
-  function drawToCanvas(name, canvas, context){
-    const v = els.video;
-    const cw = canvas.width, ch = canvas.height;
+  function drawToCanvas(name, canvas, rendererKey){
+    if(els.video.readyState < 2 || !els.video.videoWidth) return;
+    const crop = normalizedCrop(name, canvas.width, canvas.height);
     const view = state.views[name];
-    const crop = sourceCrop(name, cw, ch);
-    context.save();
-    context.imageSmoothingEnabled = true;
-    context.imageSmoothingQuality = 'high';
-    context.filter = canvasFilter(view.fx);
-    context.drawImage(v, crop.sx, crop.sy, crop.sw, crop.sh, 0, 0, cw, ch);
-    context.restore();
-    applyColorOverlays(context, cw, ch, view.fx);
-    drawFrameFX(context, cw, ch, view.fx, name);
-    if(view.fx.sharpness > 0) drawSoftSharpness(context, cw, ch, view.fx.sharpness);
-  }
-
-  function drawSoftSharpness(context,w,h,amount){
-    if(amount <= 0) return;
-    context.save();
-    context.globalCompositeOperation = 'overlay';
-    context.globalAlpha = Math.min(amount/100, .18);
-    context.drawImage(context.canvas, -1, 0, w, h);
-    context.drawImage(context.canvas, 1, 0, w, h);
-    context.restore();
-  }
-
-  function applyColorOverlays(context,w,h,fx){
-    if(fx.whiteBalance !== 0){
-      context.save(); context.globalCompositeOperation='soft-light'; context.globalAlpha=Math.min(Math.abs(fx.whiteBalance)/100*.18,.18); context.fillStyle=fx.whiteBalance>0?'#ffb15f':'#5fb7ff'; context.fillRect(0,0,w,h); context.restore();
-    }
-    if(fx.tint !== 0){
-      context.save(); context.globalCompositeOperation='soft-light'; context.globalAlpha=Math.min(Math.abs(fx.tint)/100*.14,.14); context.fillStyle=fx.tint>0?'#ff4ff0':'#4fff9b'; context.fillRect(0,0,w,h); context.restore();
-    }
-    if(fx.vignette > 0){
-      context.save(); const g=context.createRadialGradient(w/2,h/2,Math.min(w,h)*.18,w/2,h/2,Math.max(w,h)*.68); g.addColorStop(0,'rgba(0,0,0,0)'); g.addColorStop(1,`rgba(0,0,0,${fx.vignette/100*.55})`); context.fillStyle=g; context.fillRect(0,0,w,h); context.restore();
-    }
-  }
-
-  function drawFrameFX(context,w,h,fx,name){
-    if(fx.pixelGlow <= 0) return;
-    const alpha = fx.pixelGlow/100;
-    context.save(); context.globalAlpha=alpha*.65; context.strokeStyle=name==='wide'?'#00f7ff':'#ff2bd6'; context.lineWidth=Math.max(6,Math.round(Math.min(w,h)*.006)); context.shadowColor=context.strokeStyle; context.shadowBlur=30*alpha; context.strokeRect(context.lineWidth,context.lineWidth,w-context.lineWidth*2,h-context.lineWidth*2); context.restore();
+    const renderer = state.renderers[rendererKey];
+    if(renderer) renderer.draw(els.video, crop, view.fx, name === 'reel');
   }
 
   function drawPlaceholder(name,text){
     const canvas = name === 'wide' ? els.wideCanvas : els.reelCanvas;
-    const context = previewCtx[name];
-    context.save(); context.fillStyle='#02030a'; context.fillRect(0,0,canvas.width,canvas.height); context.fillStyle=name==='wide'?'#8ff':'#ffbdf3'; context.textAlign='center'; context.font=`${Math.max(14,canvas.width/32)}px monospace`; context.fillText(text,canvas.width/2,canvas.height/2); context.restore();
+    const ctx = canvas.getContext('2d', {alpha:false});
+    ctx.save(); ctx.fillStyle='#02030a'; ctx.fillRect(0,0,canvas.width,canvas.height); ctx.fillStyle=name==='wide'?'#8ff':'#ffbdf3'; ctx.textAlign='center'; ctx.font=`${Math.max(14,canvas.width/32)}px monospace`; ctx.fillText(text,canvas.width/2,canvas.height/2); ctx.restore();
   }
 
-  function render(now=performance.now()){
+  function renderPreview(now=performance.now()){
     layoutPreviews();
-    const targetInterval = 1000 / fps();
-    if(!state.lastRender || now - state.lastRender >= targetInterval * .88){
-      state.lastRender = now;
+    const previewFps = state.recording && stableMode() ? Math.min(18, fps()) : Math.min(30, fps());
+    const targetInterval = 1000 / previewFps;
+    if(!state.lastPreview || now - state.lastPreview >= targetInterval * .9){
+      state.lastPreview = now;
       if(els.video.readyState >= 2 && els.video.videoWidth){
-        drawToCanvas('wide', els.wideCanvas, previewCtx.wide);
-        drawToCanvas('reel', els.reelCanvas, previewCtx.reel);
-        if(state.recording){
-          drawToCanvas('wide', recordCanvas.wide, recordCtx.wide);
-          drawToCanvas('reel', recordCanvas.reel, recordCtx.reel);
-          if(state.captureTracks.wide && state.captureTracks.wide.requestFrame) state.captureTracks.wide.requestFrame();
-          if(state.captureTracks.reel && state.captureTracks.reel.requestFrame) state.captureTracks.reel.requestFrame();
-        }
+        drawToCanvas('wide', els.wideCanvas, 'widePreview');
+        drawToCanvas('reel', els.reelCanvas, 'reelPreview');
         updateReadout('wide'); updateReadout('reel');
       } else {
         drawPlaceholder('wide','Waiting for camera…'); drawPlaceholder('reel','Waiting for camera…');
@@ -478,14 +580,32 @@
         setStatus(`REC ${mm}:${ss}`, true);
       }
     }
-    state.raf = requestAnimationFrame(render);
+    state.raf = requestAnimationFrame(renderPreview);
   }
 
-  function startLoop(){
+  function startPreviewLoop(){
     if(state.raf) cancelAnimationFrame(state.raf);
-    state.lastRender = 0; state.lastLayout = 0;
-    state.raf = requestAnimationFrame(render);
+    state.lastPreview = 0; state.lastLayout = 0;
+    state.raf = requestAnimationFrame(renderPreview);
   }
+
+  function startRecordLoop(){
+    stopRecordLoop();
+    const interval = 1000 / fps();
+    state.recordNext = performance.now();
+    const tick = () => {
+      if(!state.recording) return;
+      drawToCanvas('wide', recordCanvas.wide, 'wideRecord');
+      drawToCanvas('reel', recordCanvas.reel, 'reelRecord');
+      if(state.captureTracks.wide && state.captureTracks.wide.requestFrame) state.captureTracks.wide.requestFrame();
+      if(state.captureTracks.reel && state.captureTracks.reel.requestFrame) state.captureTracks.reel.requestFrame();
+      state.recordNext += interval;
+      const delay = Math.max(0, state.recordNext - performance.now());
+      state.recordTimer = setTimeout(tick, delay);
+    };
+    tick();
+  }
+  function stopRecordLoop(){ if(state.recordTimer){ clearTimeout(state.recordTimer); state.recordTimer = 0; } }
 
   function updateReadout(name){
     const v=state.views[name]; const el=name==='wide'?els.wideReadout:els.reelReadout;
@@ -514,50 +634,107 @@
     ['brightness','Brightness',20,200,1,'%'], ['contrast','Contrast',20,220,1,'%'], ['saturation','Saturation',0,240,1,'%'],
     ['exposure','Exposure',-100,100,1,''], ['whiteBalance','White Bal.',-100,100,1,''], ['vibrance','Vibrance',-100,100,1,''],
     ['tint','Tint',-100,100,1,''], ['hue','Hue',-180,180,1,'°'], ['vignette','Vignette',0,100,1,''],
-    ['pixelGlow','Neon Edge',0,100,1,''], ['sharpness','Soft Crisp',0,40,1,'']
+    ['neonEdge','Neon Edge',0,100,1,''], ['crisp','Crisp Detail',0,40,1,'']
   ];
 
   function openDrawer(name){
     state.activeDrawerView=name; const isReel=name==='reel';
     els.drawer.classList.toggle('reel',isReel); els.drawerTitle.textContent=`${isReel?'Reel':'Wide'} FX`; els.drawerBody.innerHTML='';
     const help=document.createElement('div'); help.className='helpText';
-    help.innerHTML=`These controls are applied to the <b>${isReel?'vertical 9:16 reel':'wide 16:9'}</b> canvas and are included in its recording. Pinch to zoom; drag to reframe; double-tap to reset.`;
+    help.innerHTML=`Drag this panel by the title bar and resize it from the corner. These controls apply live to the <b>${isReel?'vertical 9:16 reel':'wide 16:9'}</b> feed and are baked into its recording.`;
     els.drawerBody.appendChild(help);
     const fx=state.views[name].fx;
     sliderSpecs.forEach(([key,label,min,max,step,suffix])=>{
       const row=document.createElement('label'); row.className='sliderRow'; const value=fx[key];
       row.innerHTML=`<span>${label}</span><input type="range" min="${min}" max="${max}" step="${step}" value="${value}" data-key="${key}"><span class="valueBox">${value}${suffix}</span>`;
       const input=$('input',row), box=$('.valueBox',row);
-      input.addEventListener('input',()=>{ fx[key]=Number(input.value); box.textContent=`${input.value}${suffix}`; });
+      input.addEventListener('input',()=>{ fx[key]=Number(input.value); box.textContent=`${input.value}${suffix}`; drawImmediate(name); });
       els.drawerBody.appendChild(row);
     });
     const btnRow=document.createElement('div'); btnRow.className='controlGroup wrap'; btnRow.innerHTML=`<button class="pixelBtn small" id="resetFrameBtn">RESET FRAME</button><button class="pixelBtn small" id="resetFxBtn">RESET FX</button>`; els.drawerBody.appendChild(btnRow);
     $('#resetFrameBtn',btnRow).addEventListener('click',()=>resetView(name)); $('#resetFxBtn',btnRow).addEventListener('click',()=>resetFX(name));
-    const note=document.createElement('div'); note.className='helpText'; note.innerHTML=`<b>Clean render fix:</b> the visible previews are optimized for smooth real-time playback, while separate hidden canvases handle full-resolution export. This helps reduce mobile jitter.`; els.drawerBody.appendChild(note);
-    els.drawerShade.classList.remove('hidden'); els.drawer.classList.remove('hidden');
+    const note=document.createElement('div'); note.className='helpText'; note.innerHTML=`<b>Stabilized render:</b> recording is now drawn by its own steady frame pump, while the live previews throttle back during recording so saved files stay smoother.`; els.drawerBody.appendChild(note);
+    els.drawer.classList.remove('hidden'); constrainDrawer();
   }
-  function closeDrawer(){ els.drawerShade.classList.add('hidden'); els.drawer.classList.add('hidden'); }
+  function closeDrawer(){ els.drawer.classList.add('hidden'); }
+  function drawImmediate(name){
+    if(els.video.readyState < 2) return;
+    if(name==='wide') drawToCanvas('wide', els.wideCanvas, 'widePreview');
+    else drawToCanvas('reel', els.reelCanvas, 'reelPreview');
+  }
+
+  function bindFloatingDrawer(){
+    let drag=null;
+    els.drawerHeader.addEventListener('pointerdown', e=>{
+      if(e.target.closest('button')) return;
+      e.preventDefault(); els.drawerHeader.setPointerCapture(e.pointerId);
+      const r=els.drawer.getBoundingClientRect();
+      drag={type:'move', id:e.pointerId, startX:e.clientX, startY:e.clientY, left:r.left, top:r.top};
+    });
+    els.resizeGrip.addEventListener('pointerdown', e=>{
+      e.preventDefault(); els.resizeGrip.setPointerCapture(e.pointerId);
+      const r=els.drawer.getBoundingClientRect();
+      drag={type:'resize', id:e.pointerId, startX:e.clientX, startY:e.clientY, width:r.width, height:r.height};
+    });
+    window.addEventListener('pointermove', e=>{
+      if(!drag || e.pointerId !== drag.id) return;
+      if(drag.type==='move'){
+        els.drawer.style.left = (drag.left + e.clientX - drag.startX) + 'px';
+        els.drawer.style.top = (drag.top + e.clientY - drag.startY) + 'px';
+      }else{
+        els.drawer.style.width = Math.max(280, drag.width + e.clientX - drag.startX) + 'px';
+        els.drawer.style.height = Math.max(250, drag.height + e.clientY - drag.startY) + 'px';
+      }
+      constrainDrawer();
+    });
+    window.addEventListener('pointerup', e=>{ if(drag && e.pointerId===drag.id){ drag=null; constrainDrawer(); } });
+  }
+  function constrainDrawer(){
+    if(els.drawer.classList.contains('hidden')) return;
+    const r=els.drawer.getBoundingClientRect(), margin=8;
+    let left=r.left, top=r.top, width=r.width, height=r.height;
+    width=Math.min(width, window.innerWidth - margin*2); height=Math.min(height, window.innerHeight - margin*2);
+    left=clamp(left, margin, window.innerWidth - width - margin);
+    top=clamp(top, margin, window.innerHeight - height - margin);
+    els.drawer.style.width = width + 'px'; els.drawer.style.height = height + 'px'; els.drawer.style.left = left + 'px'; els.drawer.style.top = top + 'px';
+  }
 
   function pickMimeType(){
     if(!window.MediaRecorder) return '';
     const types=['video/mp4;codecs="avc1.42E01E, mp4a.40.2"','video/mp4;codecs="avc1.42E01E"','video/mp4;codecs="h264,aac"','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];
     return types.find(t=>MediaRecorder.isTypeSupported(t)) || '';
   }
-  function bitrate(){ const q=els.qualitySelect.value; if(q==='2160') return 32000000; if(q==='1080') return 16000000; return 8000000; }
+  function bitrate(){
+    const q=els.qualitySelect.value;
+    if(q==='2160') return stableMode() ? 42000000 : 52000000;
+    if(q==='1080') return stableMode() ? 18000000 : 24000000;
+    return stableMode() ? 9000000 : 12000000;
+  }
 
   async function startRecording(){
     if(!window.MediaRecorder){ showToast('This browser does not support MediaRecorder. Try a newer Safari, Chrome, or Edge browser.'); return; }
     if(!state.stream) await startCamera();
-    resizeRecordCanvases();
-    drawToCanvas('wide', recordCanvas.wide, recordCtx.wide); drawToCanvas('reel', recordCanvas.reel, recordCtx.reel);
+    resizeRecordCanvases(); layoutPreviews(true); ensureRenderers();
+    drawToCanvas('wide', recordCanvas.wide, 'wideRecord'); drawToCanvas('reel', recordCanvas.reel, 'reelRecord');
     const mimeType=pickMimeType(); state.mimeType=mimeType || 'video/webm'; state.chunks={wide:[],reel:[]}; els.downloads.innerHTML='';
     try{
       let wideStream, reelStream;
-      try{ wideStream=recordCanvas.wide.captureStream(0); reelStream=recordCanvas.reel.captureStream(0); }
-      catch(_){ wideStream=recordCanvas.wide.captureStream(fps()); reelStream=recordCanvas.reel.captureStream(fps()); }
+      if(recordCanvas.wide.captureStream){
+        try{ wideStream=recordCanvas.wide.captureStream(0); reelStream=recordCanvas.reel.captureStream(0); }
+        catch(_){ wideStream=recordCanvas.wide.captureStream(fps()); reelStream=recordCanvas.reel.captureStream(fps()); }
+      } else throw new Error('captureStream not supported');
       state.captureTracks.wide = wideStream.getVideoTracks()[0] || null;
       state.captureTracks.reel = reelStream.getVideoTracks()[0] || null;
-      if(state.mic && state.audioStream){ const audioTrack=state.audioStream.getAudioTracks()[0]; if(audioTrack){ wideStream.addTrack(audioTrack.clone()); reelStream.addTrack(audioTrack.clone()); } }
+      if(!state.captureTracks.wide?.requestFrame || !state.captureTracks.reel?.requestFrame){
+        wideStream.getTracks().forEach(t=>t.stop()); reelStream.getTracks().forEach(t=>t.stop());
+        wideStream=recordCanvas.wide.captureStream(fps()); reelStream=recordCanvas.reel.captureStream(fps());
+        state.captureTracks.wide = wideStream.getVideoTracks()[0] || null;
+        state.captureTracks.reel = reelStream.getVideoTracks()[0] || null;
+      }
+      if(state.mic && state.audioStream){
+        const audioTrack=state.audioStream.getAudioTracks()[0];
+        if(audioTrack){ wideStream.addTrack(audioTrack.clone()); reelStream.addTrack(audioTrack.clone()); }
+      }
       const opts={ videoBitsPerSecond:bitrate() }; if(mimeType) opts.mimeType=mimeType;
       state.recorders.wide=new MediaRecorder(wideStream,opts); state.recorders.reel=new MediaRecorder(reelStream,opts);
       state.recorders.wide.ondataavailable=e=>{ if(e.data&&e.data.size) state.chunks.wide.push(e.data); };
@@ -565,17 +742,23 @@
       state.recorders.wide.onstop=()=>makeDownload('wide'); state.recorders.reel.onstop=()=>makeDownload('reel');
       state.recorders.wide.start(1000); state.recorders.reel.start(1000);
       state.recording=true; state.startedAt=Date.now(); els.recordBtn.textContent='STOP REC'; els.recordBtn.classList.add('green'); setStatus('REC 00:00',true);
-      showToast('Recording both feeds now. Stop recording to generate both files.',2600);
+      startRecordLoop();
+      const q=els.qualitySelect.value, hint=(q==='2160')?' Dual 4K is heavy on phones; 1080p/30 STABLE is the cleanest mobile mode.':'';
+      showToast('Recording both feeds with the stabilized frame pump.' + hint, 3600);
     }catch(err){ console.error(err); showToast('Recording could not start. Try 720p/1080p or use a browser with canvas recording support.'); }
   }
   function stopRecording(){
+    stopRecordLoop();
     ['wide','reel'].forEach(name=>{ const r=state.recorders[name]; if(r&&r.state!=='inactive') r.stop(); });
     state.recording=false; state.captureTracks={wide:null,reel:null}; els.recordBtn.textContent='START REC'; els.recordBtn.classList.remove('green'); setStatus(`${els.qualitySelect.options[els.qualitySelect.selectedIndex].text} · ${fps()}fps`);
+    layoutPreviews(true);
   }
   function makeDownload(name){
     const chunks=state.chunks[name]; if(!chunks.length) return;
     const type=state.mimeType || (chunks[0]&&chunks[0].type) || 'video/webm'; const blob=new Blob(chunks,{type}); const url=URL.createObjectURL(blob); const ext=type.includes('mp4')?'mp4':'webm';
-    const stamp=new Date().toISOString().replace(/[:.]/g,'-').slice(0,19); const a=document.createElement('a'); a.href=url; a.download=`2Cam_${name==='wide'?'Wide_16x9':'Reel_9x16'}_${els.qualitySelect.value}p_${stamp}.${ext}`; a.className='downloadLink'; a.textContent=`Download ${name==='wide'?'Wide':'Reel'} ${ext.toUpperCase()}`; els.downloads.appendChild(a); showToast(`Your ${name==='wide'?'wide':'reel'} recording is ready.`,2200);
+    const stamp=new Date().toISOString().replace(/[:.]/g,'-').slice(0,19); const a=document.createElement('a');
+    a.href=url; a.download=`2Cam_${name==='wide'?'Wide_16x9':'Reel_9x16'}_${els.qualitySelect.value}p_${stamp}.${ext}`; a.className='downloadLink'; a.textContent=`Download ${name==='wide'?'Wide':'Reel'} ${ext.toUpperCase()}`;
+    els.downloads.appendChild(a); showToast(`Your ${name==='wide'?'wide':'reel'} recording is ready.`,2200);
   }
 
   function lockViewport(){
@@ -590,12 +773,13 @@
   els.cameraSelect.addEventListener('change',async()=>{ state.currentDeviceId=els.cameraSelect.value; await startCamera(state.currentDeviceId); });
   els.qualitySelect.addEventListener('change',async()=>{ resizeRecordCanvases(); if(state.launched) await startCamera(state.currentDeviceId); });
   els.fpsSelect.addEventListener('change',async()=>{ if(state.launched) await startCamera(state.currentDeviceId); });
+  els.stabilitySelect.addEventListener('change',()=>{ layoutPreviews(true); showToast(stableMode()?'Stable mode keeps saved video smoother by lowering live preview load while recording.':'Max Preview keeps the display smoother but can make exports choppier on phones.',2800); });
   els.micBtn.addEventListener('click',async()=>{ state.mic=!state.mic; if(state.mic) await startMic(); else{ stopTracks(state.audioStream); state.audioStream=null; els.micBtn.textContent='MIC OFF'; els.micBtn.classList.remove('green'); } });
   els.fullBtn.addEventListener('click',async()=>{ try{ if(!document.fullscreenElement) await document.documentElement.requestFullscreen(); else await document.exitFullscreen(); }catch(err){ showToast('Fullscreen was blocked by the browser. Try adding it to your Home Screen.'); } });
-  els.recordBtn.addEventListener('click',()=>state.recording?stopRecording():startRecording()); els.closeDrawer.addEventListener('click',closeDrawer); els.drawerShade.addEventListener('click',closeDrawer);
+  els.recordBtn.addEventListener('click',()=>state.recording?stopRecording():startRecording()); els.closeDrawer.addEventListener('click',closeDrawer);
   $$('[data-settings]').forEach(btn=>btn.addEventListener('click',()=>openDrawer(btn.dataset.settings))); $$('[data-reset]').forEach(btn=>btn.addEventListener('click',()=>resetView(btn.dataset.reset)));
-  bindTouch(els.wideCanvas,'wide'); bindTouch(els.reelCanvas,'reel'); lockViewport(); resizeRecordCanvases(); layoutPreviews(true);
-  window.addEventListener('resize',()=>layoutPreviews(true)); window.addEventListener('orientationchange',()=>setTimeout(()=>layoutPreviews(true),250));
+  bindTouch(els.wideCanvas,'wide'); bindTouch(els.reelCanvas,'reel'); bindFloatingDrawer(); lockViewport(); resizeRecordCanvases(); layoutPreviews(true);
+  window.addEventListener('resize',()=>{ layoutPreviews(true); constrainDrawer(); }); window.addEventListener('orientationchange',()=>setTimeout(()=>{ layoutPreviews(true); constrainDrawer(); },250));
   window.addEventListener('keydown',e=>{ if(e.key.toLowerCase()==='r') state.recording?stopRecording():startRecording(); if(e.key.toLowerCase()==='f') els.fullBtn.click(); if(e.key==='Escape') closeDrawer(); });
 })();
 </script>

@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>2Cam</title>
+  <title>2Cam v4 Safe Camera</title>
   <style>
     :root{
       --bg:#02030a; --panel:#060815; --cyan:#00f7ff; --pink:#ff2bd6; --green:#42ff9e; --yellow:#ffe86a; --danger:#ff3d5a;
@@ -415,7 +415,14 @@
   function ensureRenderers(){
     const pairs = { widePreview:els.wideCanvas, reelPreview:els.reelCanvas, wideRecord:recordCanvas.wide, reelRecord:recordCanvas.reel };
     for(const [key,canvas] of Object.entries(pairs)){
-      if(!state.renderers[key]) state.renderers[key] = new GLRenderer(canvas);
+      if(state.renderers[key] === undefined){
+        try{
+          state.renderers[key] = new GLRenderer(canvas);
+        }catch(err){
+          console.warn('WebGL renderer unavailable for', key, err);
+          state.renderers[key] = null;
+        }
+      }
     }
   }
 
@@ -470,51 +477,78 @@
     if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
       showToast('This browser does not expose camera access to web apps. Try Safari/Chrome over HTTPS.'); return;
     }
+    if(location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1'){
+      showToast('Camera access needs HTTPS. GitHub Pages is fine; opening the file directly may fail.', 4600);
+    }
     if(state.recording) stopRecording();
     stopTracks(state.stream); stopTracks(state.audioStream);
     state.stream = null; state.audioStream = null;
-    resizeRecordCanvases(); layoutPreviews(true);
-    try{ ensureRenderers(); }catch(err){ console.error(err); showToast('WebGL could not start. This app needs WebGL for smooth real-time effects.'); }
+    els.video.pause(); els.video.removeAttribute('src'); els.video.srcObject = null;
+    resizeRecordCanvases(); layoutPreviews(true); ensureRenderers();
 
     const q = targetQuality();
     const wantedFps = fps();
-    const attempts = [
+    const baseAttempts = [
       { ...q.constraints, frameRate:{ideal:wantedFps,max:wantedFps} },
       { width:{ideal:1920}, height:{ideal:1080}, frameRate:{ideal:30,max:30} },
       { width:{ideal:1280}, height:{ideal:720}, frameRate:{ideal:30,max:30} },
-      { frameRate:{ideal:30,max:30} }
+      { width:{ideal:640}, height:{ideal:480}, frameRate:{ideal:30,max:30} },
+      true
     ];
+    const attempts = [];
+    for(const base of baseAttempts){
+      if(deviceId && base !== true) attempts.push({...base, deviceId:{exact:deviceId}});
+      if(deviceId && base !== true) attempts.push({...base, deviceId:{ideal:deviceId}});
+      if(base === true) attempts.push(true);
+      else attempts.push({...base, facingMode:{ideal:'environment'}});
+    }
+
     let lastErr = null;
-    for(const base of attempts){
-      const videoConstraints = {...base, facingMode: deviceId ? undefined : { ideal:'environment' }};
-      if(deviceId) videoConstraints.deviceId = { exact: deviceId };
+    for(const videoConstraints of attempts){
       try{
         const stream = await navigator.mediaDevices.getUserMedia({ video: videoConstraints, audio:false });
         state.stream = stream;
         els.video.srcObject = stream;
-        els.video.muted = true; els.video.playsInline = true;
-        await els.video.play();
+        els.video.muted = true;
+        els.video.autoplay = true;
+        els.video.playsInline = true;
+        els.video.setAttribute('playsinline','');
+        els.video.setAttribute('webkit-playsinline','');
+        try{ await els.video.play(); }catch(playErr){ console.warn('video.play warning', playErr); }
         await waitForVideoReady();
+        if(!els.video.videoWidth){ throw new Error('Camera stream opened but no video frames arrived.'); }
         const track = stream.getVideoTracks()[0];
-        state.currentDeviceId = track.getSettings().deviceId || deviceId || state.currentDeviceId;
+        const settings = track ? track.getSettings() : {};
+        state.currentDeviceId = settings.deviceId || deviceId || state.currentDeviceId;
         await listCameras();
         if(state.currentDeviceId) els.cameraSelect.value = state.currentDeviceId;
         if(state.mic) await startMic();
         setStatus(`${els.qualitySelect.options[els.qualitySelect.selectedIndex].text} · ${wantedFps}fps`);
-        drawPlaceholder('wide','Camera ready…'); drawPlaceholder('reel','Camera ready…');
         startPreviewLoop();
+        showToast('Camera loaded. Wide and Reel views are now rendering live.', 1800);
         return;
-      } catch(err){ lastErr = err; }
+      } catch(err){
+        lastErr = err;
+        console.warn('Camera attempt failed:', err && (err.name || err.message || err));
+        stopTracks(state.stream); state.stream = null; els.video.srcObject = null;
+      }
     }
     console.error(lastErr);
-    showToast('Camera failed to start. Try a lower quality, allow permission, or use HTTPS/GitHub Pages.');
+    const errName = lastErr && (lastErr.name || lastErr.message) ? ` (${lastErr.name || lastErr.message})` : '';
+    showToast('Camera failed to start' + errName + '. Use GitHub Pages/HTTPS, allow camera permission, then try 720p.', 6500);
     setStatus('CAM ERROR');
   }
 
   function waitForVideoReady(){
     return new Promise(resolve => {
-      if(els.video.videoWidth && els.video.readyState >= 2) resolve();
-      else els.video.onloadedmetadata = () => resolve();
+      if(els.video.videoWidth && els.video.readyState >= 2){ resolve(); return; }
+      let done=false;
+      const finish=()=>{ if(done) return; done=true; cleanup(); resolve(); };
+      const cleanup=()=>{ els.video.removeEventListener('loadedmetadata',finish); els.video.removeEventListener('canplay',finish); els.video.removeEventListener('playing',finish); };
+      els.video.addEventListener('loadedmetadata',finish,{once:true});
+      els.video.addEventListener('canplay',finish,{once:true});
+      els.video.addEventListener('playing',finish,{once:true});
+      setTimeout(finish, 2500);
     });
   }
 
@@ -548,17 +582,63 @@
     return { x:sx/vw, y:sy/vh, w:cropW/vw, h:cropH/vh };
   }
 
+  function fxFilter(fx){
+    const b = clamp(fx.brightness + fx.exposure * 0.55, 1, 260);
+    const c = clamp(fx.contrast, 1, 260);
+    const sat = clamp(fx.saturation + fx.vibrance * 0.45, 0, 300);
+    return `brightness(${b}%) contrast(${c}%) saturate(${sat}%) hue-rotate(${fx.hue || 0}deg)`;
+  }
+
+  function draw2DFallback(name, canvas, crop, fx){
+    const ctx = canvas.getContext('2d', {alpha:false, desynchronized:true});
+    if(!ctx) return;
+    const vw = els.video.videoWidth || 1, vh = els.video.videoHeight || 1;
+    const sx = crop.x * vw, sy = crop.y * vh, sw = crop.w * vw, sh = crop.h * vh;
+    ctx.save();
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.filter = fxFilter(fx);
+    ctx.drawImage(els.video, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
+    ctx.filter = 'none';
+    if(fx.whiteBalance || fx.tint){
+      ctx.globalAlpha = Math.min(0.22, Math.abs(fx.whiteBalance || 0) / 420);
+      ctx.fillStyle = fx.whiteBalance >= 0 ? '#ffb066' : '#66aaff';
+      ctx.fillRect(0,0,canvas.width,canvas.height);
+      ctx.globalAlpha = Math.min(0.18, Math.abs(fx.tint || 0) / 480);
+      ctx.fillStyle = fx.tint >= 0 ? '#ff66dc' : '#66ff99';
+      ctx.fillRect(0,0,canvas.width,canvas.height);
+      ctx.globalAlpha = 1;
+    }
+    if(fx.neonEdge > 0){
+      ctx.strokeStyle = name === 'wide' ? 'rgba(0,247,255,.85)' : 'rgba(255,43,214,.85)';
+      ctx.lineWidth = Math.max(2, canvas.width * 0.006) * (fx.neonEdge/60);
+      ctx.strokeRect(ctx.lineWidth/2, ctx.lineWidth/2, canvas.width-ctx.lineWidth, canvas.height-ctx.lineWidth);
+    }
+    if(fx.vignette > 0){
+      const g = ctx.createRadialGradient(canvas.width/2,canvas.height/2,Math.min(canvas.width,canvas.height)*.22,canvas.width/2,canvas.height/2,Math.max(canvas.width,canvas.height)*.68);
+      g.addColorStop(0,'rgba(0,0,0,0)');
+      g.addColorStop(1,`rgba(0,0,0,${Math.min(.62, fx.vignette/145)})`);
+      ctx.fillStyle = g; ctx.fillRect(0,0,canvas.width,canvas.height);
+    }
+    ctx.restore();
+  }
+
   function drawToCanvas(name, canvas, rendererKey){
     if(els.video.readyState < 2 || !els.video.videoWidth) return;
     const crop = normalizedCrop(name, canvas.width, canvas.height);
     const view = state.views[name];
     const renderer = state.renderers[rendererKey];
-    if(renderer) renderer.draw(els.video, crop, view.fx, name === 'reel');
+    if(renderer && renderer.gl){
+      renderer.draw(els.video, crop, view.fx, name === 'reel');
+    }else{
+      draw2DFallback(name, canvas, crop, view.fx);
+    }
   }
 
   function drawPlaceholder(name,text){
     const canvas = name === 'wide' ? els.wideCanvas : els.reelCanvas;
     const ctx = canvas.getContext('2d', {alpha:false});
+    if(!ctx) return;
     ctx.save(); ctx.fillStyle='#02030a'; ctx.fillRect(0,0,canvas.width,canvas.height); ctx.fillStyle=name==='wide'?'#8ff':'#ffbdf3'; ctx.textAlign='center'; ctx.font=`${Math.max(14,canvas.width/32)}px monospace`; ctx.fillText(text,canvas.width/2,canvas.height/2); ctx.restore();
   }
 

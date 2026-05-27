@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>2Cam</title>
+  <style>
+    :root{
+      --bg:#02030a;
+      --panel:#060815;
+      --panel2:#0b1024;
+      --cyan:#00f7ff;
+      --pink:#ff2bd6;
+      --violet:#8b5cff;
+      --green:#42ff9e;
+      --yellow:#ffe86a;
+      --text:#eefcff;
+      --muted:#8ba7b2;
+      --danger:#ff3d5a;
+      --shadow:0 0 18px rgba(0,247,255,.45), 0 0 32px rgba(255,43,214,.25);
+      --radius:18px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+    *{box-sizing:border-box; -webkit-tap-highlight-color:transparent; user-select:none;}
+    html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#000;color:var(--text);touch-action:none;}
+    button,select,input{font:inherit;}
+    button{cursor:pointer;}
+    .screen{position:fixed;inset:0;width:100vw;height:100dvh;overflow:hidden;background:radial-gradient(circle at 15% 10%, rgba(139,92,255,.25), transparent 26%), radial-gradient(circle at 85% 82%, rgba(0,247,255,.18), transparent 26%), #02030a;}
+    .hidden{display:none!important;}
+
+    /* HOME */
+    #home{display:grid;place-items:center;padding:24px;}
+    .homeCard{width:min(720px, 94vw);min-height:min(560px, 86dvh);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;border:2px solid var(--cyan);border-radius:28px;background:linear-gradient(145deg, rgba(4,8,20,.85), rgba(14,6,28,.78));box-shadow:var(--shadow), inset 0 0 40px rgba(0,247,255,.08);position:relative;overflow:hidden;padding:34px;text-align:center;}
+    .homeCard:before{content:"";position:absolute;inset:-80px;background:repeating-linear-gradient(0deg, transparent 0 16px, rgba(0,247,255,.06) 17px 18px), repeating-linear-gradient(90deg, transparent 0 16px, rgba(255,43,214,.05) 17px 18px);transform:rotate(-3deg);animation:gridDrift 8s linear infinite;}
+    .homeCard:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 0 48%, rgba(255,255,255,.05) 50%, transparent 52%);background-size:100% 8px;mix-blend-mode:screen;opacity:.25;pointer-events:none;}
+    @keyframes gridDrift{from{transform:translateY(0) rotate(-3deg);}to{transform:translateY(36px) rotate(-3deg);}}
+    .homeContent{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:20px;}
+    .titleGlitch{font-size:clamp(56px, 16vw, 148px);letter-spacing:.06em;font-weight:900;line-height:.85;text-transform:uppercase;color:#fff;text-shadow:4px 0 var(--cyan), -4px 0 var(--pink), 0 0 18px rgba(0,247,255,.9), 0 0 40px rgba(255,43,214,.7);filter:drop-shadow(0 0 12px rgba(255,255,255,.35));position:relative;}
+    .titleGlitch span{display:block;transform:skew(-6deg);}
+    .subTitle{max-width:540px;color:#bafaff;font-size:clamp(12px, 2.6vw, 16px);line-height:1.55;text-shadow:0 0 12px rgba(0,247,255,.55);}
+    .launchBtn,.pixelBtn{border:2px solid var(--cyan);background:linear-gradient(180deg, rgba(0,247,255,.17), rgba(255,43,214,.12));color:#fff;border-radius:14px;padding:14px 20px;text-transform:uppercase;letter-spacing:.08em;box-shadow:0 0 16px rgba(0,247,255,.35), inset 0 0 18px rgba(255,43,214,.1);min-height:44px;}
+    .launchBtn{font-size:clamp(16px, 4vw, 24px);padding:18px 32px;border-width:3px;}
+    .launchBtn:active,.pixelBtn:active{transform:translateY(2px) scale(.98);}
+    .tinyNote{font-size:11px;color:var(--muted);max-width:560px;line-height:1.45;}
+
+    /* APP */
+    #app{display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 8px) calc(env(safe-area-inset-right) + 8px) calc(env(safe-area-inset-bottom) + 8px) calc(env(safe-area-inset-left) + 8px);gap:8px;background:radial-gradient(circle at 10% 0%, rgba(0,247,255,.12), transparent 28%), radial-gradient(circle at 92% 20%, rgba(255,43,214,.13), transparent 30%), #000;}
+    .topBar,.bottomBar{flex:0 0 auto;display:flex;align-items:center;gap:8px;min-height:50px;padding:8px;border:1px solid rgba(0,247,255,.65);border-radius:16px;background:rgba(3,6,16,.78);box-shadow:0 0 16px rgba(0,247,255,.13), inset 0 0 20px rgba(0,247,255,.06);overflow:hidden;}
+    .topBar{justify-content:space-between;}
+    .brandMini{font-weight:900;letter-spacing:.08em;color:#fff;text-shadow:2px 0 var(--cyan), -2px 0 var(--pink), 0 0 14px rgba(0,247,255,.8);white-space:nowrap;}
+    .controlGroup{display:flex;align-items:center;gap:7px;min-width:0;}
+    .controlGroup.wrap{flex-wrap:wrap;justify-content:flex-end;}
+    .pixelBtn.small{padding:8px 10px;min-height:34px;font-size:12px;border-radius:10px;}
+    .pixelBtn.red{border-color:var(--danger);box-shadow:0 0 18px rgba(255,61,90,.35);}
+    .pixelBtn.green{border-color:var(--green);box-shadow:0 0 18px rgba(66,255,158,.24);}
+    select,.miniSelect{background:#050713;color:#eaffff;border:1px solid rgba(0,247,255,.7);border-radius:10px;padding:8px 10px;outline:none;box-shadow:inset 0 0 12px rgba(0,247,255,.07);max-width:42vw;}
+    .statusPill{font-size:11px;border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:7px 10px;color:#aeeef3;background:rgba(255,255,255,.05);white-space:nowrap;}
+    .statusPill.rec{color:#fff;border-color:var(--danger);box-shadow:0 0 16px rgba(255,61,90,.35);background:rgba(255,61,90,.13);}
+
+    .stage{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,.72fr);gap:8px;}
+    .cameraPanel{min-height:0;min-width:0;display:flex;flex-direction:column;border:1.5px solid rgba(0,247,255,.76);border-radius:var(--radius);background:linear-gradient(155deg, rgba(8,13,31,.78), rgba(3,6,14,.92));box-shadow:0 0 18px rgba(0,247,255,.22), inset 0 0 28px rgba(255,43,214,.08);overflow:hidden;position:relative;}
+    .cameraPanel.portrait{border-color:rgba(255,43,214,.8);box-shadow:0 0 18px rgba(255,43,214,.2), inset 0 0 28px rgba(0,247,255,.07);}
+    .panelHeader{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-bottom:1px solid rgba(255,255,255,.08);background:rgba(0,0,0,.28);}
+    .panelTitle{font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:#fff;text-shadow:0 0 10px currentColor;}
+    .panelTools{display:flex;gap:6px;align-items:center;}
+    .canvasBay{flex:1 1 auto;min-height:0;display:grid;place-items:center;padding:8px;position:relative;background:repeating-linear-gradient(0deg, rgba(255,255,255,.025) 0 1px, transparent 1px 5px);}
+    canvas.preview{display:block;max-width:100%;max-height:100%;border-radius:14px;background:#050505;border:1px solid rgba(255,255,255,.12);box-shadow:0 0 18px rgba(0,0,0,.7);touch-action:none;}
+    #wideCanvas{aspect-ratio:16/9;width:100%;height:auto;}
+    #reelCanvas{aspect-ratio:9/16;height:100%;width:auto;}
+    .cornerReadout{position:absolute;left:14px;bottom:14px;font-size:11px;color:rgba(255,255,255,.78);background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.15);border-radius:999px;padding:5px 8px;pointer-events:none;}
+    .dragHint{position:absolute;right:14px;bottom:14px;font-size:10px;color:rgba(255,255,255,.58);background:rgba(0,0,0,.35);border-radius:999px;padding:5px 8px;pointer-events:none;}
+    video{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px;}
+    .bottomBar{justify-content:space-between;min-height:44px;}
+    .downloads{display:flex;align-items:center;gap:8px;min-width:0;overflow:auto;scrollbar-width:none;}
+    .downloads::-webkit-scrollbar{display:none;}
+    .downloadLink{color:#001014;background:linear-gradient(180deg, #9effff, #42ff9e);border-radius:10px;padding:8px 10px;text-decoration:none;font-size:12px;font-weight:800;white-space:nowrap;box-shadow:0 0 14px rgba(66,255,158,.35);}
+
+    /* Drawers */
+    .drawerShade{position:fixed;inset:0;background:rgba(0,0,0,.35);backdrop-filter:blur(2px);z-index:30;}
+    .drawer{position:fixed;top:calc(env(safe-area-inset-top) + 10px);right:calc(env(safe-area-inset-right) + 10px);bottom:calc(env(safe-area-inset-bottom) + 10px);width:min(420px, calc(100vw - 20px));z-index:35;background:rgba(4,7,18,.95);border:2px solid var(--cyan);border-radius:22px;box-shadow:var(--shadow);display:flex;flex-direction:column;overflow:hidden;}
+    .drawer.reel{border-color:var(--pink);}
+    .drawerHeader{display:flex;justify-content:space-between;align-items:center;padding:14px;border-bottom:1px solid rgba(255,255,255,.1);}
+    .drawerHeader h2{margin:0;font-size:17px;letter-spacing:.08em;text-transform:uppercase;text-shadow:0 0 12px currentColor;}
+    .drawerBody{padding:14px;overflow:auto;display:flex;flex-direction:column;gap:14px;touch-action:pan-y;}
+    .sliderRow{display:grid;grid-template-columns:110px 1fr 48px;gap:10px;align-items:center;font-size:12px;color:#dff;}
+    .sliderRow input[type="range"]{width:100%;accent-color:#00f7ff;touch-action:pan-x;}
+    .drawer.reel input[type="range"]{accent-color:#ff2bd6;}
+    .valueBox{text-align:right;color:#fff;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:5px 6px;}
+    .helpText{font-size:12px;color:#a7bbc4;line-height:1.5;border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:12px;background:rgba(255,255,255,.04);}
+    .kbd{display:inline-block;border:1px solid rgba(255,255,255,.2);border-radius:6px;padding:1px 5px;background:rgba(255,255,255,.08);color:#fff;}
+
+    .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 18px);transform:translateX(-50%);z-index:80;max-width:min(680px,92vw);padding:12px 14px;border:1px solid rgba(0,247,255,.75);border-radius:14px;background:rgba(0,0,0,.88);box-shadow:var(--shadow);color:#eaffff;font-size:12px;line-height:1.45;text-align:center;}
+
+    @media (orientation:portrait){
+      #app{gap:7px;}
+      .topBar{min-height:82px;align-items:flex-start;}
+      .controlGroup.wrap{gap:6px;}
+      .stage{grid-template-columns:1fr;grid-template-rows:minmax(0,.43fr) minmax(0,.57fr);}
+      .panelHeader{padding:7px 9px;}
+      .pixelBtn.small{font-size:11px;padding:7px 8px;}
+      .bottomBar{min-height:54px;align-items:flex-start;}
+      #wideCanvas{width:100%;height:auto;}
+      #reelCanvas{height:100%;width:auto;}
+      .brandMini{font-size:14px;}
+      .statusPill{font-size:10px;padding:6px 8px;}
+    }
+    @media (max-width:720px){
+      .topBar{flex-wrap:wrap;}
+      .bottomBar{flex-wrap:wrap;}
+      select,.miniSelect{max-width:180px;font-size:12px;}
+      .drawer{width:calc(100vw - 20px);}
+      .sliderRow{grid-template-columns:88px 1fr 42px;gap:8px;}
+      .cornerReadout,.dragHint{font-size:9px;}
+    }
+  </style>
+</head>
+<body>
+  <section id="home" class="screen">
+    <div class="homeCard">
+      <div class="homeContent">
+        <div class="titleGlitch" aria-label="2Cam"><span>2Cam</span></div>
+        <div class="subTitle">Dual-frame camera capture: one live source, two independent views — cinematic wide + vertical reel framing.</div>
+        <button id="launchBtn" class="launchBtn">Launch Camera</button>
+        <div class="tinyNote">Camera access requires HTTPS or localhost. On GitHub Pages, tap Launch, allow camera permission, then choose your camera and output quality.</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="app" class="screen hidden" aria-label="2Cam app">
+    <video id="sourceVideo" playsinline autoplay muted></video>
+
+    <header class="topBar">
+      <div class="controlGroup">
+        <div class="brandMini">2Cam</div>
+        <span id="status" class="statusPill">IDLE</span>
+      </div>
+      <div class="controlGroup wrap">
+        <select id="cameraSelect" title="Camera"></select>
+        <button id="refreshBtn" class="pixelBtn small">CAMS</button>
+        <button id="swapBtn" class="pixelBtn small">SWAP</button>
+        <select id="qualitySelect" class="miniSelect" title="Quality">
+          <option value="720">720p</option>
+          <option value="1080" selected>1080p</option>
+          <option value="2160">4K</option>
+        </select>
+        <select id="fpsSelect" class="miniSelect" title="Frame rate">
+          <option value="24">24fps</option>
+          <option value="30" selected>30fps</option>
+          <option value="60">60fps</option>
+        </select>
+        <button id="micBtn" class="pixelBtn small">MIC OFF</button>
+        <button id="fullBtn" class="pixelBtn small">FULL</button>
+      </div>
+    </header>
+
+    <main class="stage">
+      <section class="cameraPanel wide" data-view="wide">
+        <div class="panelHeader">
+          <div class="panelTitle">Wide Capture · 16:9</div>
+          <div class="panelTools">
+            <button class="pixelBtn small" data-reset="wide">RESET</button>
+            <button class="pixelBtn small" data-settings="wide">FX</button>
+          </div>
+        </div>
+        <div class="canvasBay">
+          <canvas id="wideCanvas" class="preview"></canvas>
+          <div id="wideReadout" class="cornerReadout">Zoom 1.00× · X 0 · Y 0</div>
+          <div class="dragHint">pinch + drag</div>
+        </div>
+      </section>
+
+      <section class="cameraPanel portrait" data-view="reel">
+        <div class="panelHeader">
+          <div class="panelTitle">Reel Capture · 9:16</div>
+          <div class="panelTools">
+            <button class="pixelBtn small" data-reset="reel">RESET</button>
+            <button class="pixelBtn small" data-settings="reel">FX</button>
+          </div>
+        </div>
+        <div class="canvasBay">
+          <canvas id="reelCanvas" class="preview"></canvas>
+          <div id="reelReadout" class="cornerReadout">Zoom 1.00× · X 0 · Y 0</div>
+          <div class="dragHint">pinch + drag</div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="bottomBar">
+      <div class="controlGroup">
+        <button id="recordBtn" class="pixelBtn red">START REC</button>
+        <button id="homeBtn" class="pixelBtn small">HOME</button>
+      </div>
+      <div id="downloads" class="downloads"></div>
+    </footer>
+  </section>
+
+  <div id="drawerShade" class="drawerShade hidden"></div>
+  <aside id="settingsDrawer" class="drawer hidden" aria-label="settings drawer">
+    <div class="drawerHeader">
+      <h2 id="drawerTitle">Wide FX</h2>
+      <button id="closeDrawer" class="pixelBtn small">CLOSE</button>
+    </div>
+    <div id="drawerBody" class="drawerBody"></div>
+  </aside>
+
+  <div id="toast" class="toast hidden"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const $ = (sel, root=document) => root.querySelector(sel);
+  const $$ = (sel, root=document) => Array.from(root.querySelectorAll(sel));
+
+  const els = {
+    home: $('#home'), app: $('#app'), launchBtn: $('#launchBtn'), homeBtn: $('#homeBtn'),
+    video: $('#sourceVideo'), cameraSelect: $('#cameraSelect'), refreshBtn: $('#refreshBtn'), swapBtn: $('#swapBtn'),
+    qualitySelect: $('#qualitySelect'), fpsSelect: $('#fpsSelect'), micBtn: $('#micBtn'), fullBtn: $('#fullBtn'),
+    recordBtn: $('#recordBtn'), status: $('#status'), downloads: $('#downloads'),
+    wideCanvas: $('#wideCanvas'), reelCanvas: $('#reelCanvas'),
+    wideReadout: $('#wideReadout'), reelReadout: $('#reelReadout'),
+    drawer: $('#settingsDrawer'), drawerShade: $('#drawerShade'), drawerTitle: $('#drawerTitle'), drawerBody: $('#drawerBody'), closeDrawer: $('#closeDrawer'),
+    toast: $('#toast')
+  };
+
+  const ctx = {
+    wide: els.wideCanvas.getContext('2d', { alpha:false, desynchronized:true }),
+    reel: els.reelCanvas.getContext('2d', { alpha:false, desynchronized:true })
+  };
+
+  const qualityMap = {
+    '720':  { wide:[1280,720],  reel:[720,1280],  constraints:{width:{ideal:1280}, height:{ideal:720}} },
+    '1080': { wide:[1920,1080], reel:[1080,1920], constraints:{width:{ideal:1920}, height:{ideal:1080}} },
+    '2160': { wide:[3840,2160], reel:[2160,3840], constraints:{width:{ideal:3840}, height:{ideal:2160}} }
+  };
+
+  const defaultFX = () => ({
+    brightness:100, contrast:100, saturation:100, exposure:0, whiteBalance:0, vibrance:0, tint:0, hue:0, vignette:0, pixelGlow:0
+  });
+
+  const state = {
+    stream:null,
+    audioStream:null,
+    currentDeviceId:null,
+    cameras:[],
+    launched:false,
+    mic:false,
+    raf:0,
+    activeDrawerView:'wide',
+    recording:false,
+    startedAt:0,
+    recorders:{wide:null, reel:null},
+    chunks:{wide:[], reel:[]},
+    mimeType:'',
+    views:{
+      wide:{ zoom:1, panX:0, panY:0, fx:defaultFX(), touches:new Map(), lastDrag:null, lastPinch:0 },
+      reel:{ zoom:1, panX:0, panY:0, fx:defaultFX(), touches:new Map(), lastDrag:null, lastPinch:0 }
+    }
+  };
+
+  function showToast(message, ms=3400){
+    els.toast.textContent = message;
+    els.toast.classList.remove('hidden');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => els.toast.classList.add('hidden'), ms);
+  }
+
+  function setStatus(text, rec=false){
+    els.status.textContent = text;
+    els.status.classList.toggle('rec', rec);
+  }
+
+  function stopTracks(stream){
+    if(!stream) return;
+    stream.getTracks().forEach(t => t.stop());
+  }
+
+  function targetQuality(){ return qualityMap[els.qualitySelect.value] || qualityMap['1080']; }
+  function fps(){ return Number(els.fpsSelect.value || 30); }
+
+  function resizeCanvases(){
+    const q = targetQuality();
+    const dprCap = 1; // Output canvases already use video export pixel sizes.
+    els.wideCanvas.width = Math.round(q.wide[0] * dprCap);
+    els.wideCanvas.height = Math.round(q.wide[1] * dprCap);
+    els.reelCanvas.width = Math.round(q.reel[0] * dprCap);
+    els.reelCanvas.height = Math.round(q.reel[1] * dprCap);
+  }
+
+  async function listCameras(){
+    try{
+      const devices = await navigator.mediaDevices.enumerateDevices();
+      state.cameras = devices.filter(d => d.kind === 'videoinput');
+      els.cameraSelect.innerHTML = '';
+      state.cameras.forEach((cam, i) => {
+        const opt = document.createElement('option');
+        opt.value = cam.deviceId;
+        opt.textContent = cam.label || `Camera ${i+1}`;
+        els.cameraSelect.appendChild(opt);
+      });
+      if(state.currentDeviceId) els.cameraSelect.value = state.currentDeviceId;
+      if(!state.cameras.length){
+        const opt = document.createElement('option');
+        opt.value = '';
+        opt.textContent = 'No camera found';
+        els.cameraSelect.appendChild(opt);
+      }
+    } catch(err){
+      showToast('Camera list could not be loaded. Check browser permissions.');
+    }
+  }
+
+  async function startCamera(deviceId = state.currentDeviceId){
+    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+      showToast('This browser does not expose camera access to web apps. Try Safari/Chrome over HTTPS.');
+      return;
+    }
+    stopTracks(state.stream);
+    stopTracks(state.audioStream);
+    state.stream = null;
+    state.audioStream = null;
+    resizeCanvases();
+
+    const q = targetQuality();
+    const videoConstraints = {
+      ...q.constraints,
+      frameRate:{ ideal: fps(), max: fps() },
+      facingMode: deviceId ? undefined : { ideal:'environment' }
+    };
+    if(deviceId){ videoConstraints.deviceId = { exact: deviceId }; }
+
+    try{
+      const stream = await navigator.mediaDevices.getUserMedia({ video: videoConstraints, audio:false });
+      state.stream = stream;
+      els.video.srcObject = stream;
+      await els.video.play();
+      const track = stream.getVideoTracks()[0];
+      state.currentDeviceId = track.getSettings().deviceId || deviceId || state.currentDeviceId;
+      await listCameras();
+      if(state.currentDeviceId) els.cameraSelect.value = state.currentDeviceId;
+      if(state.mic){ await startMic(); }
+      setStatus(`${els.qualitySelect.options[els.qualitySelect.selectedIndex].text} · ${fps()}fps`);
+      if(!state.raf) drawLoop();
+    } catch(err){
+      console.error(err);
+      showToast('Camera failed to start. Try a lower quality, allow permission, or use HTTPS/GitHub Pages.');
+      setStatus('CAM ERROR');
+    }
+  }
+
+  async function startMic(){
+    stopTracks(state.audioStream);
+    state.audioStream = null;
+    try{
+      state.audioStream = await navigator.mediaDevices.getUserMedia({ audio:{ echoCancellation:true, noiseSuppression:false, autoGainControl:false }, video:false });
+      els.micBtn.textContent = 'MIC ON';
+      els.micBtn.classList.add('green');
+    } catch(err){
+      state.mic = false;
+      els.micBtn.textContent = 'MIC OFF';
+      els.micBtn.classList.remove('green');
+      showToast('Mic permission was not granted, so recording will continue without audio.');
+    }
+  }
+
+  function canvasFilter(fx){
+    const brightness = clamp(fx.brightness + fx.exposure * .45, 20, 260);
+    const saturation = clamp(fx.saturation + fx.vibrance * .55, 0, 260);
+    const hue = clamp(fx.hue + fx.tint * .18, -180, 180);
+    return `brightness(${brightness}%) contrast(${fx.contrast}%) saturate(${saturation}%) hue-rotate(${hue}deg)`;
+  }
+
+  function drawView(name, canvas, context){
+    const v = els.video;
+    const vw = v.videoWidth || 16;
+    const vh = v.videoHeight || 9;
+    const cw = canvas.width;
+    const ch = canvas.height;
+    const view = state.views[name];
+    const aspect = cw / ch;
+    const videoAspect = vw / vh;
+
+    let cropW, cropH;
+    if(videoAspect > aspect){
+      cropH = vh / view.zoom;
+      cropW = cropH * aspect;
+    } else {
+      cropW = vw / view.zoom;
+      cropH = cropW / aspect;
+    }
+
+    cropW = Math.min(cropW, vw);
+    cropH = Math.min(cropH, vh);
+    const maxX = Math.max(0, (vw - cropW) / 2);
+    const maxY = Math.max(0, (vh - cropH) / 2);
+    const cx = vw / 2 + clamp(view.panX, -1, 1) * maxX;
+    const cy = vh / 2 + clamp(view.panY, -1, 1) * maxY;
+    const sx = clamp(cx - cropW/2, 0, vw - cropW);
+    const sy = clamp(cy - cropH/2, 0, vh - cropH);
+
+    context.save();
+    context.filter = canvasFilter(view.fx);
+    context.drawImage(v, sx, sy, cropW, cropH, 0, 0, cw, ch);
+    context.restore();
+
+    applyColorOverlays(context, cw, ch, view.fx);
+    drawFrameFX(context, cw, ch, view.fx, name);
+    updateReadout(name);
+  }
+
+  function applyColorOverlays(context, w, h, fx){
+    if(fx.whiteBalance !== 0){
+      context.save();
+      context.globalCompositeOperation = 'soft-light';
+      context.globalAlpha = Math.min(Math.abs(fx.whiteBalance) / 100 * .18, .18);
+      context.fillStyle = fx.whiteBalance > 0 ? '#ffb15f' : '#5fb7ff';
+      context.fillRect(0,0,w,h);
+      context.restore();
+    }
+    if(fx.tint !== 0){
+      context.save();
+      context.globalCompositeOperation = 'soft-light';
+      context.globalAlpha = Math.min(Math.abs(fx.tint) / 100 * .14, .14);
+      context.fillStyle = fx.tint > 0 ? '#ff4ff0' : '#4fff9b';
+      context.fillRect(0,0,w,h);
+      context.restore();
+    }
+    if(fx.vignette > 0){
+      context.save();
+      const g = context.createRadialGradient(w/2,h/2,Math.min(w,h)*.18,w/2,h/2,Math.max(w,h)*.68);
+      g.addColorStop(0,'rgba(0,0,0,0)');
+      g.addColorStop(1,`rgba(0,0,0,${fx.vignette/100*.55})`);
+      context.fillStyle = g;
+      context.fillRect(0,0,w,h);
+      context.restore();
+    }
+  }
+
+  function drawFrameFX(context, w, h, fx, name){
+    if(fx.pixelGlow <= 0) return;
+    const alpha = fx.pixelGlow / 100;
+    context.save();
+    context.globalAlpha = alpha * .65;
+    context.strokeStyle = name === 'wide' ? '#00f7ff' : '#ff2bd6';
+    context.lineWidth = Math.max(6, Math.round(Math.min(w,h)*.006));
+    context.shadowColor = context.strokeStyle;
+    context.shadowBlur = 30 * alpha;
+    context.strokeRect(context.lineWidth, context.lineWidth, w-context.lineWidth*2, h-context.lineWidth*2);
+    context.restore();
+  }
+
+  function drawLoop(){
+    if(els.video.readyState >= 2){
+      drawView('wide', els.wideCanvas, ctx.wide);
+      drawView('reel', els.reelCanvas, ctx.reel);
+    } else {
+      clearCanvas(ctx.wide, els.wideCanvas, 'Waiting for camera…');
+      clearCanvas(ctx.reel, els.reelCanvas, 'Waiting for camera…');
+    }
+    if(state.recording){
+      const elapsed = Math.floor((Date.now() - state.startedAt) / 1000);
+      const mm = String(Math.floor(elapsed/60)).padStart(2,'0');
+      const ss = String(elapsed%60).padStart(2,'0');
+      setStatus(`REC ${mm}:${ss}`, true);
+    }
+    state.raf = requestAnimationFrame(drawLoop);
+  }
+
+  function clearCanvas(context, canvas, text){
+    context.save();
+    context.fillStyle = '#02030a';
+    context.fillRect(0,0,canvas.width,canvas.height);
+    context.fillStyle = '#8ff';
+    context.textAlign = 'center';
+    context.font = `${Math.max(18, canvas.width/34)}px monospace`;
+    context.fillText(text, canvas.width/2, canvas.height/2);
+    context.restore();
+  }
+
+  function updateReadout(name){
+    const view = state.views[name];
+    const el = name === 'wide' ? els.wideReadout : els.reelReadout;
+    el.textContent = `Zoom ${view.zoom.toFixed(2)}× · X ${Math.round(view.panX*100)} · Y ${Math.round(view.panY*100)}`;
+  }
+
+  function clamp(n, min, max){ return Math.min(max, Math.max(min, Number(n) || 0)); }
+
+  function resetView(name){
+    const view = state.views[name];
+    view.zoom = 1;
+    view.panX = 0;
+    view.panY = 0;
+    updateReadout(name);
+  }
+
+  function resetFX(name){
+    state.views[name].fx = defaultFX();
+    if(state.activeDrawerView === name) openDrawer(name);
+  }
+
+  function bindTouch(canvas, name){
+    const view = state.views[name];
+    const localPoint = e => {
+      const r = canvas.getBoundingClientRect();
+      return { x:e.clientX-r.left, y:e.clientY-r.top };
+    };
+    canvas.addEventListener('pointerdown', e => {
+      canvas.setPointerCapture(e.pointerId);
+      view.touches.set(e.pointerId, localPoint(e));
+      if(view.touches.size === 1){ view.lastDrag = localPoint(e); }
+      if(view.touches.size === 2){ view.lastPinch = pinchDistance(view.touches); }
+    });
+    canvas.addEventListener('pointermove', e => {
+      if(!view.touches.has(e.pointerId)) return;
+      const p = localPoint(e);
+      view.touches.set(e.pointerId, p);
+      if(view.touches.size >= 2){
+        const dist = pinchDistance(view.touches);
+        if(view.lastPinch){
+          const factor = dist / view.lastPinch;
+          view.zoom = clamp(view.zoom * factor, 1, 6);
+        }
+        view.lastPinch = dist;
+      } else if(view.lastDrag){
+        const dx = p.x - view.lastDrag.x;
+        const dy = p.y - view.lastDrag.y;
+        const sensitivity = 2.2 / view.zoom;
+        view.panX = clamp(view.panX - (dx / Math.max(1, canvas.clientWidth)) * sensitivity, -1, 1);
+        view.panY = clamp(view.panY - (dy / Math.max(1, canvas.clientHeight)) * sensitivity, -1, 1);
+        view.lastDrag = p;
+      }
+    });
+    ['pointerup','pointercancel','pointerleave'].forEach(type => canvas.addEventListener(type, e => {
+      view.touches.delete(e.pointerId);
+      view.lastDrag = null;
+      view.lastPinch = view.touches.size === 2 ? pinchDistance(view.touches) : 0;
+    }));
+    canvas.addEventListener('wheel', e => {
+      e.preventDefault();
+      view.zoom = clamp(view.zoom * (e.deltaY < 0 ? 1.08 : .92), 1, 6);
+    }, { passive:false });
+    canvas.addEventListener('dblclick', () => resetView(name));
+  }
+
+  function pinchDistance(map){
+    const pts = Array.from(map.values());
+    if(pts.length < 2) return 0;
+    const dx = pts[0].x - pts[1].x;
+    const dy = pts[0].y - pts[1].y;
+    return Math.hypot(dx, dy);
+  }
+
+  const sliderSpecs = [
+    ['brightness','Brightness',20,200,1,'%'],
+    ['contrast','Contrast',20,220,1,'%'],
+    ['saturation','Saturation',0,240,1,'%'],
+    ['exposure','Exposure',-100,100,1,''],
+    ['whiteBalance','White Bal.',-100,100,1,''],
+    ['vibrance','Vibrance',-100,100,1,''],
+    ['tint','Tint',-100,100,1,''],
+    ['hue','Hue',-180,180,1,'°'],
+    ['vignette','Vignette',0,100,1,''],
+    ['pixelGlow','Neon Edge',0,100,1,'']
+  ];
+
+  function openDrawer(name){
+    state.activeDrawerView = name;
+    const isReel = name === 'reel';
+    els.drawer.classList.toggle('reel', isReel);
+    els.drawerTitle.textContent = `${isReel ? 'Reel' : 'Wide'} FX`;
+    els.drawerBody.innerHTML = '';
+    const help = document.createElement('div');
+    help.className = 'helpText';
+    help.innerHTML = `These controls are applied to the <b>${isReel ? 'vertical 9:16 reel' : 'wide 16:9'}</b> canvas and are included in its recording. Pinch the preview to zoom; drag to reframe. Double-tap a preview to reset framing.`;
+    els.drawerBody.appendChild(help);
+
+    const fx = state.views[name].fx;
+    sliderSpecs.forEach(([key,label,min,max,step,suffix]) => {
+      const row = document.createElement('label');
+      row.className = 'sliderRow';
+      const value = fx[key];
+      row.innerHTML = `<span>${label}</span><input type="range" min="${min}" max="${max}" step="${step}" value="${value}" data-key="${key}"><span class="valueBox">${value}${suffix}</span>`;
+      const input = $('input', row);
+      const box = $('.valueBox', row);
+      input.addEventListener('input', () => {
+        fx[key] = Number(input.value);
+        box.textContent = `${input.value}${suffix}`;
+      });
+      els.drawerBody.appendChild(row);
+    });
+
+    const btnRow = document.createElement('div');
+    btnRow.className = 'controlGroup wrap';
+    btnRow.innerHTML = `<button class="pixelBtn small" id="resetFrameBtn">RESET FRAME</button><button class="pixelBtn small" id="resetFxBtn">RESET FX</button>`;
+    els.drawerBody.appendChild(btnRow);
+    $('#resetFrameBtn', btnRow).addEventListener('click', () => resetView(name));
+    $('#resetFxBtn', btnRow).addEventListener('click', () => resetFX(name));
+
+    const note = document.createElement('div');
+    note.className = 'helpText';
+    note.innerHTML = `<b>Export note:</b> 2Cam records from the processed canvases. MP4/H.264 is used when your browser supports it. If not, the app automatically falls back to WebM so the recording still works.`;
+    els.drawerBody.appendChild(note);
+
+    els.drawerShade.classList.remove('hidden');
+    els.drawer.classList.remove('hidden');
+  }
+
+  function closeDrawer(){
+    els.drawerShade.classList.add('hidden');
+    els.drawer.classList.add('hidden');
+  }
+
+  function pickMimeType(){
+    if(!window.MediaRecorder) return '';
+    const types = [
+      'video/mp4;codecs="avc1.42E01E, mp4a.40.2"',
+      'video/mp4;codecs="avc1.42E01E"',
+      'video/mp4;codecs="h264,aac"',
+      'video/mp4',
+      'video/webm;codecs=vp9,opus',
+      'video/webm;codecs=vp8,opus',
+      'video/webm'
+    ];
+    return types.find(t => MediaRecorder.isTypeSupported(t)) || '';
+  }
+
+  function bitrate(){
+    const q = els.qualitySelect.value;
+    if(q === '2160') return 26000000;
+    if(q === '1080') return 12000000;
+    return 6500000;
+  }
+
+  async function startRecording(){
+    if(!window.MediaRecorder){
+      showToast('This browser does not support MediaRecorder. Try a newer Safari, Chrome, or Edge browser.');
+      return;
+    }
+    if(!state.stream){ await startCamera(); }
+    const mimeType = pickMimeType();
+    state.mimeType = mimeType || 'video/webm';
+    state.chunks = {wide:[], reel:[]};
+    els.downloads.innerHTML = '';
+
+    try{
+      const wideStream = els.wideCanvas.captureStream(fps());
+      const reelStream = els.reelCanvas.captureStream(fps());
+      if(state.mic && state.audioStream){
+        const audioTrack = state.audioStream.getAudioTracks()[0];
+        if(audioTrack){
+          wideStream.addTrack(audioTrack.clone());
+          reelStream.addTrack(audioTrack.clone());
+        }
+      }
+      const opts = { videoBitsPerSecond: bitrate() };
+      if(mimeType) opts.mimeType = mimeType;
+      state.recorders.wide = new MediaRecorder(wideStream, opts);
+      state.recorders.reel = new MediaRecorder(reelStream, opts);
+      state.recorders.wide.ondataavailable = e => { if(e.data && e.data.size) state.chunks.wide.push(e.data); };
+      state.recorders.reel.ondataavailable = e => { if(e.data && e.data.size) state.chunks.reel.push(e.data); };
+      state.recorders.wide.onstop = () => makeDownload('wide');
+      state.recorders.reel.onstop = () => makeDownload('reel');
+      state.recorders.wide.start(1000);
+      state.recorders.reel.start(1000);
+      state.recording = true;
+      state.startedAt = Date.now();
+      els.recordBtn.textContent = 'STOP REC';
+      els.recordBtn.classList.add('green');
+      setStatus('REC 00:00', true);
+      showToast('Recording both feeds now. Stop recording to generate the two download files.', 2600);
+    } catch(err){
+      console.error(err);
+      showToast('Recording could not start. Try 720p/1080p or use a browser with canvas recording support.');
+    }
+  }
+
+  function stopRecording(){
+    ['wide','reel'].forEach(name => {
+      const r = state.recorders[name];
+      if(r && r.state !== 'inactive') r.stop();
+    });
+    state.recording = false;
+    els.recordBtn.textContent = 'START REC';
+    els.recordBtn.classList.remove('green');
+    setStatus(`${els.qualitySelect.options[els.qualitySelect.selectedIndex].text} · ${fps()}fps`);
+  }
+
+  function makeDownload(name){
+    const chunks = state.chunks[name];
+    if(!chunks.length) return;
+    const type = state.mimeType || (chunks[0] && chunks[0].type) || 'video/webm';
+    const blob = new Blob(chunks, { type });
+    const url = URL.createObjectURL(blob);
+    const ext = type.includes('mp4') ? 'mp4' : 'webm';
+    const stamp = new Date().toISOString().replace(/[:.]/g,'-').slice(0,19);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `2Cam_${name === 'wide' ? 'Wide_16x9' : 'Reel_9x16'}_${els.qualitySelect.value}p_${stamp}.${ext}`;
+    a.className = 'downloadLink';
+    a.textContent = `Download ${name === 'wide' ? 'Wide' : 'Reel'} ${ext.toUpperCase()}`;
+    els.downloads.appendChild(a);
+    showToast(`Your ${name === 'wide' ? 'wide' : 'reel'} recording is ready.`, 2200);
+  }
+
+  function lockViewport(){
+    document.addEventListener('gesturestart', e => e.preventDefault(), { passive:false });
+    document.addEventListener('touchmove', e => {
+      if(!e.target.closest('.drawerBody')) e.preventDefault();
+    }, { passive:false });
+  }
+
+  async function goLaunch(){
+    state.launched = true;
+    els.home.classList.add('hidden');
+    els.app.classList.remove('hidden');
+    resizeCanvases();
+    await startCamera();
+    await listCameras();
+  }
+
+  function goHome(){
+    closeDrawer();
+    if(state.recording) stopRecording();
+    els.app.classList.add('hidden');
+    els.home.classList.remove('hidden');
+  }
+
+  // Event binding
+  els.launchBtn.addEventListener('click', goLaunch);
+  els.homeBtn.addEventListener('click', goHome);
+  els.refreshBtn.addEventListener('click', listCameras);
+  els.swapBtn.addEventListener('click', async () => {
+    if(!state.cameras.length) await listCameras();
+    if(!state.cameras.length) return;
+    const idx = Math.max(0, state.cameras.findIndex(c => c.deviceId === state.currentDeviceId));
+    const next = state.cameras[(idx + 1) % state.cameras.length];
+    state.currentDeviceId = next.deviceId;
+    els.cameraSelect.value = next.deviceId;
+    await startCamera(next.deviceId);
+  });
+  els.cameraSelect.addEventListener('change', async () => {
+    state.currentDeviceId = els.cameraSelect.value;
+    await startCamera(state.currentDeviceId);
+  });
+  els.qualitySelect.addEventListener('change', async () => {
+    resizeCanvases();
+    if(state.launched) await startCamera(state.currentDeviceId);
+  });
+  els.fpsSelect.addEventListener('change', async () => {
+    if(state.launched) await startCamera(state.currentDeviceId);
+  });
+  els.micBtn.addEventListener('click', async () => {
+    state.mic = !state.mic;
+    if(state.mic) await startMic();
+    else { stopTracks(state.audioStream); state.audioStream = null; els.micBtn.textContent = 'MIC OFF'; els.micBtn.classList.remove('green'); }
+  });
+  els.fullBtn.addEventListener('click', async () => {
+    try{
+      if(!document.fullscreenElement) await document.documentElement.requestFullscreen();
+      else await document.exitFullscreen();
+    } catch(err){ showToast('Fullscreen was blocked by the browser. Try adding it to your Home Screen.'); }
+  });
+  els.recordBtn.addEventListener('click', () => state.recording ? stopRecording() : startRecording());
+  els.closeDrawer.addEventListener('click', closeDrawer);
+  els.drawerShade.addEventListener('click', closeDrawer);
+
+  $$('[data-settings]').forEach(btn => btn.addEventListener('click', () => openDrawer(btn.dataset.settings)));
+  $$('[data-reset]').forEach(btn => btn.addEventListener('click', () => resetView(btn.dataset.reset)));
+  bindTouch(els.wideCanvas, 'wide');
+  bindTouch(els.reelCanvas, 'reel');
+  lockViewport();
+  resizeCanvases();
+
+  // Helpful keyboard shortcuts for desktop testing.
+  window.addEventListener('keydown', e => {
+    if(e.key.toLowerCase() === 'r') state.recording ? stopRecording() : startRecording();
+    if(e.key.toLowerCase() === 'f') els.fullBtn.click();
+    if(e.key === 'Escape') closeDrawer();
+  });
+})();
+</script>
+</body>
+</html>
